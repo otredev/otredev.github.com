@@ -1964,7 +1964,7 @@ function setupPassage() {
     if (window.scrollY !== lastScroll) { lastScroll = window.scrollY; idleSince = now }
     if (!passage.focus) {
       // Deriva lenta hacia adelante cuando nadie desplaza la página
-      if (!reduce && now - idleSince > 500) passage.drift += dt * 0.05
+      if (!reduce && now - idleSince > 500) passage.drift += dt * 0.30 // ~300 px/s
       passage.target = progress * passage.L * 1.6 + passage.drift
       passage.cam += (passage.target - passage.cam) * 0.09
       paintPassage()
