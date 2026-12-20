@@ -883,7 +883,7 @@ body {
    Galería circular de proyectos (gira con el scroll)
    ========================================================= */
 /* ---------- Passage Gallery: túnel de proyectos ---------- */
-.pg { position: relative; height: 320vh; margin-top: 48px; }
+.pg { position: relative; height: 200vh; margin-top: 48px; } /* 1 pantalla de scroll para recorrerla */
 .pg__sticky { position: sticky; top: 0; height: 100vh; overflow: hidden; background: #050506; }
 .pg__view { position: absolute; inset: 0; z-index: 0; perspective: 800px; perspective-origin: 50% 50%; }
 .pg__world { position: absolute; left: 50%; top: 50%; width: 0; height: 0; transform-style: preserve-3d; }
@@ -931,7 +931,7 @@ body {
   clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap;
 }
 @media (max-width: 700px) {
-  .pg { height: 280vh; }
+  .pg { height: 190vh; }
   .pg__caption { bottom: 12vh; }
 }
 @media (prefers-reduced-motion: reduce) { .pg__hint .icon { animation: none; } }
