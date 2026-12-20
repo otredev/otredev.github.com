@@ -4,6 +4,10 @@
    lugar de sombras, esquinas rectas, una sola tipografía.
    ========================================================= */
 
+/* Colores fieles al diseño: el modo oscuro del sistema, del navegador
+   (Chrome, Samsung Internet, Opera…) o de extensiones no los cambia */
+:root { color-scheme: dark only; }
+
 :root {
   --bg: #121212;
   --surface: #191919;
