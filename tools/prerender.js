@@ -360,7 +360,7 @@ write(
     "",
     `> ${T("meta.desc")}`,
     "",
-    `OtreDev is run by Heberto Urribarri, a computer engineer based in Orlando, Florida, with 6+ years building web, desktop and automation software for companies in the United States, Colombia and Venezuela. Clients work directly with him from the first call to launch. Work is done in English or Spanish, remotely across the US and Latin America.`,
+    `OtreDev is the freelance practice of Heberto Urribarri, a software developer and computer engineer based in Orlando, Florida, with 6+ years building web, desktop and automation software for companies in the United States, Colombia and Venezuela. Clients work directly with him from the first call to launch. Work is done in English or Spanish, remotely across the US and Latin America.`,
     "",
     "## Pages",
     "",

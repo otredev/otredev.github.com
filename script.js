@@ -199,7 +199,7 @@ const PROJECTS = [
       es: "Un solo Worker de Cloudflare sirve la web en React y la API en Hono sobre D1. La clienta reserva varios servicios en una misma cita, la cambia o cancela desde su propio enlace y recibe recordatorios push un día y dos horas antes. Un disparador en la base de datos rechaza cualquier cita que se cruce con otra de la misma profesional, aunque lleguen al mismo tiempo, y un envío repetido devuelve la misma reserva. El panel cubre la agenda, el equipo, los servicios, las clientas, los mensajes y el contenido del sitio, con dos niveles de permiso (las profesionales no ven celulares ni la lista de clientas) y registro de acciones. Todo se guarda en UTC y se muestra en hora de Bogotá, el consentimiento queda como historial con versión, y las copias diarias van a R2 con prueba automática de restauración.",
     },
     technologies: ["React 19", "TypeScript", "Tailwind CSS", "Hono", "Drizzle ORM", "Cloudflare Workers", "D1", "R2", "Web Push", "Vitest"],
-    repo: "https://github.com/otredev/Reservas-Salon-de-belleza",
+    url: "https://lindav-reservas.lindav.workers.dev/",
   },
   {
     id: "rose",
@@ -581,17 +581,15 @@ function paperCard(p) {
 
 /* Tarjeta de la galería circular (inicio) */
 function galleryCard(p) {
+  // Lista accesible de la galería-túnel: al enfocarla con el teclado, el túnel muestra ese proyecto
   return `
-    <div class="cg__card">
-      <button type="button" data-project="${p.id}" aria-label="${p.title}">
-        <div class="cg__media">${thumb(p)}</div>
-        <div class="cg__info">
-          <span class="cg__kind cg__kind--${p.kind}">${t("proj." + p.kind)} · ${tx(p.type)}</span>
-          <h3>${p.title}</h3>
-          <p>${tx(p.summary)}</p>
-        </div>
+    <li class="pg__item">
+      <button type="button" data-project="${p.id}" data-pass="${p.id}">
+        <h3>${p.title}</h3>
+        <span>${t("proj." + p.kind)} · ${tx(p.type)}</span>
+        <p>${tx(p.summary)}</p>
       </button>
-    </div>`
+    </li>`
 }
 
 /* ---------------------------------------------------------
@@ -605,7 +603,7 @@ function renderProjects() {
     // Primero los destacados, luego el resto: así la galería abre con lo mejor
     const ordered = [...PROJECTS.filter((p) => p.featured), ...PROJECTS.filter((p) => !p.featured)]
     featured.innerHTML = ordered.map(galleryCard).join("")
-    layoutGallery()
+    buildPassage()
   }
   const grid = $("#projectsGrid")
   if (grid) {
@@ -1095,6 +1093,463 @@ function setupProgress() {
   window.addEventListener("resize", update)
 }
 
+/* ---------------------------------------------------------
+   7b. Hero orbital: el Sol viaja por el espacio y los
+   planetas lo persiguen, así que cada estela es una hélice.
+   Elementos orbitales reales (semieje en UA, excentricidad);
+   las distancias se comprimen para que todo quepa en pantalla.
+   --------------------------------------------------------- */
+const ORBIT_PLANETS = [
+  // a (UA), e, inclinación y nodo de cada plano (grados), fase inicial, color, tamaño
+  { a: 0.387, e: 0.206, inc: 7, node: 48, m0: 3.05, color: "#fff0d0", size: 2.2 },
+  { a: 0.723, e: 0.007, inc: 3.4, node: 77, m0: 0.87, color: "#feca57", size: 3.2 },
+  { a: 1.0, e: 0.017, inc: 0, node: 0, m0: 6.24, color: "#7cc8ff", size: 3.6 },
+  { a: 1.524, e: 0.093, inc: 1.9, node: 50, m0: 0.34, color: "#ff6b6b", size: 2.8 },
+  { a: 5.203, e: 0.048, inc: 1.3, node: 100, m0: 0.35, color: "#ffa62e", size: 5 },
+  { a: 9.537, e: 0.054, inc: 2.5, node: 114, m0: 5.53, color: "#f5d98b", size: 4.5 },
+  { a: 19.19, e: 0.047, inc: 0.8, node: 74, m0: 2.48, color: "#a1b5fe", size: 4 },
+  { a: 30.07, e: 0.009, inc: 1.8, node: 132, m0: 4.47, color: "#2f8fe0", size: 4.2 },
+]
+
+function setupOrbit() {
+  const cv = $("canvas[data-orbit]")
+  if (!cv) return
+  const ctx = cv.getContext("2d", { alpha: false })
+  if (!ctx) return
+  const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches
+
+  const YEAR_SECONDS = 17 // un año terrestre dura 17 s en pantalla
+  const COMPRESS = 0.36 // distancia dibujada = a^0.36
+  const DRIFT = 1.45 // cuánto avanza el Sol por año (en unidades de dibujo)
+  const TRAIL_YEARS = 2.6
+  const MAX_TURNS = 2.6
+  const SAMPLES = 150
+  const BINS = 30
+  const TAU = Math.PI * 2
+  const RAD = Math.PI / 180
+
+  const norm = (v) => { const l = Math.hypot(v[0], v[1], v[2]) || 1; return [v[0] / l, v[1] / l, v[2] / l] }
+  const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2]
+  const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]]
+  const rgb = (hex) => { const n = parseInt(hex.slice(1), 16); return [n >> 16, (n >> 8) & 255, n & 255] }
+
+  // Ejes de la escena (vista: x a la derecha, y arriba, z hacia quien mira).
+  // El Sol avanza hacia arriba a la derecha y un poco hacia el frente; el plano
+  // de las órbitas está inclinado unos 60° respecto a esa dirección.
+  const DIR = norm([0.55, 0.42, 0.72])
+  const ECL = norm([DIR[0] - 0.32, DIR[1] + 0.36, DIR[2] - 0.05])
+  const E1 = norm(cross(ECL, DIR))
+  const E2 = cross(ECL, E1)
+
+  const bodies = ORBIT_PLANETS.map((p) => {
+    // Plano propio de cada planeta: la eclíptica girada por su inclinación (exagerada x3)
+    const i = p.inc * 3 * RAD, nd = p.node * RAD
+    const n = norm([
+      ECL[0] + Math.sin(i) * (Math.cos(nd) * E1[0] + Math.sin(nd) * E2[0]),
+      ECL[1] + Math.sin(i) * (Math.cos(nd) * E1[1] + Math.sin(nd) * E2[1]),
+      ECL[2] + Math.sin(i) * (Math.cos(nd) * E1[2] + Math.sin(nd) * E2[2]),
+    ])
+    const u = norm([E1[0] - dot(E1, n) * n[0], E1[1] - dot(E1, n) * n[1], E1[2] - dot(E1, n) * n[2]])
+    const w = cross(n, u)
+    const period = Math.pow(p.a, 1.5) // años (tercera ley de Kepler)
+    return { ...p, u, w, period, r: Math.pow(p.a, COMPRESS), e: Math.min(0.25, p.e * 1.4), rgb: rgb(p.color) }
+  })
+
+  // Posición de un planeta respecto al Sol en el año `t` (ecuación de Kepler)
+  const out = [0, 0, 0]
+  function rel(b, t) {
+    const M = b.m0 + (TAU * t) / b.period
+    let E = M
+    for (let k = 0; k < 5; k++) E -= (E - b.e * Math.sin(E) - M) / (1 - b.e * Math.cos(E))
+    const x = b.r * (Math.cos(E) - b.e)
+    const y = b.r * Math.sqrt(1 - b.e * b.e) * Math.sin(E)
+    out[0] = x * b.u[0] + y * b.w[0]
+    out[1] = x * b.u[1] + y * b.w[1]
+    out[2] = x * b.u[2] + y * b.w[2]
+    return out
+  }
+
+  // Cámara: perspectiva con un giro leve que sigue al mouse
+  let w = 0, h = 0, dpr = 1, cx = 0, cy = 0, unit = 1, focal = 10, mobile = false
+  let yaw = 0, pitch = 0, yawT = 0, pitchT = 0
+  const P = { x: 0, y: 0, s: 1, ok: false }
+  function project(x, y, z) {
+    const cyw = Math.cos(yaw), syw = Math.sin(yaw), cp = Math.cos(pitch), sp = Math.sin(pitch)
+    const x1 = x * cyw + z * syw, z1 = -x * syw + z * cyw
+    const y2 = y * cp - z1 * sp, z2 = y * sp + z1 * cp
+    const d = focal - z2
+    if (d < 0.6) { P.ok = false; return P }
+    const s = focal / d
+    P.x = cx + x1 * unit * s
+    P.y = cy - y2 * unit * s
+    P.s = s
+    P.ok = true
+    return P
+  }
+
+  // Halo precalculado por color
+  const sprites = new Map()
+  function glow(color) {
+    if (sprites.has(color)) return sprites.get(color)
+    const c = document.createElement("canvas"), R = 48
+    c.width = c.height = R * 2
+    const g = c.getContext("2d"), [r, gg, b] = rgb(color)
+    const grad = g.createRadialGradient(R, R, 0, R, R, R)
+    grad.addColorStop(0, "rgba(255,255,255,1)")
+    grad.addColorStop(0.14, `rgba(${r},${gg},${b},0.95)`)
+    grad.addColorStop(0.38, `rgba(${r},${gg},${b},0.22)`)
+    grad.addColorStop(1, `rgba(${r},${gg},${b},0)`)
+    g.fillStyle = grad
+    g.fillRect(0, 0, R * 2, R * 2)
+    sprites.set(color, c)
+    return c
+  }
+
+  // Estrellas: puntos en pantalla que fluyen en sentido contrario al viaje del Sol
+  let stars = []
+  let flowX = 0, flowY = 0
+  function seedStars() {
+    const count = Math.round(Math.min(1400, (w * h) / 900))
+    let seed = 20261220
+    const rnd = () => ((seed = (seed * 1664525 + 1013904223) >>> 0) / 4294967296)
+    stars = Array.from({ length: count }, () => {
+      const r = rnd()
+      return {
+        x: rnd() * w, y: rnd() * h,
+        z: 0.2 + Math.pow(rnd(), 2) * 0.8, // cercanía: las cercanas se mueven y brillan más
+        ph: rnd() * TAU,
+        c: r > 0.93 ? "254,202,87" : r < 0.06 ? "161,181,254" : "255,255,255",
+      }
+    })
+  }
+
+  function resize() {
+    const r = cv.getBoundingClientRect()
+    const nw = Math.max(1, r.width), nh = Math.max(1, r.height)
+    dpr = Math.min(window.devicePixelRatio || 1, 1.75)
+    if (nw === w && nh === h) return
+    w = nw; h = nh
+    cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr)
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
+    mobile = w < 900
+    const viewR = mobile ? 2.2 : 3.2
+    unit = (Math.min(w, h * 1.15) * 0.5) / viewR
+    focal = viewR * 3.1
+    cx = w * (mobile ? 0.6 : 0.77)
+    cy = h * 0.44
+    if (mobile) {
+      // En el teléfono, la animación va en la franja libre entre los botones y el pie
+      const top = $(".hero__actions"), foot = $(".hero__facts")
+      if (top && foot) {
+        const base = cv.getBoundingClientRect().top
+        cy = (top.getBoundingClientRect().bottom + foot.getBoundingClientRect().top) / 2 - base
+      }
+    }
+    // Dirección de flujo de las estrellas: el opuesto del viaje del Sol, en pantalla
+    const l = Math.hypot(DIR[0], DIR[1]) || 1
+    flowX = -DIR[0] / l; flowY = DIR[1] / l
+    seedStars()
+  }
+
+  function drawStars(t, dt) {
+    for (const s of stars) {
+      s.x += flowX * s.z * 7 * dt; s.y += flowY * s.z * 7 * dt
+      if (s.x < -2) s.x += w + 4; else if (s.x > w + 2) s.x -= w + 4
+      if (s.y < -2) s.y += h + 4; else if (s.y > h + 2) s.y -= h + 4
+      const a = s.z * (0.55 + 0.45 * Math.sin(t * 1.7 + s.ph)) * 0.85
+      ctx.fillStyle = `rgba(${s.c},${a.toFixed(3)})`
+      const size = s.z > 0.85 ? 1.6 : 1
+      ctx.fillRect(s.x, s.y, size, size)
+    }
+  }
+
+  // Estela de un planeta: de la posición actual hacia atrás en el tiempo.
+  // En el marco del Sol, el pasado queda desplazado hacia -DIR: eso dibuja la hélice.
+  const xs = new Float32Array(SAMPLES + 1), ys = new Float32Array(SAMPLES + 1), ss = new Float32Array(SAMPLES + 1)
+  const okk = new Uint8Array(SAMPLES + 1)
+  function drawTrail(b, t) {
+    const span = Math.min(TRAIL_YEARS, b.period * MAX_TURNS)
+    for (let k = 0; k <= SAMPLES; k++) {
+      const back = (span * k) / SAMPLES
+      const p = rel(b, t - back)
+      const q = project(p[0] - DIR[0] * DRIFT * back, p[1] - DIR[1] * DRIFT * back, p[2] - DIR[2] * DRIFT * back)
+      xs[k] = q.x; ys[k] = q.y; ss[k] = q.s; okk[k] = q.ok ? 1 : 0
+    }
+    const [r, g, bl] = b.rgb
+    const per = SAMPLES / BINS
+    for (let bin = 0; bin < BINS; bin++) {
+      const k0 = Math.floor(bin * per), k1 = Math.min(SAMPLES, Math.ceil((bin + 1) * per))
+      const fade = Math.pow(1 - bin / BINS, 1.7)
+      const depth = Math.min(1.25, Math.max(0.35, ss[k0]))
+      const alpha = fade * depth * 0.85
+      if (alpha < 0.01) continue
+      ctx.beginPath()
+      let started = false
+      for (let k = k0; k <= k1; k++) {
+        if (!okk[k]) { started = false; continue }
+        started ? ctx.lineTo(xs[k], ys[k]) : ctx.moveTo(xs[k], ys[k])
+        started = true
+      }
+      if (bin < 4) {
+        ctx.strokeStyle = `rgba(${r},${g},${bl},${(alpha * 0.18).toFixed(3)})`
+        ctx.lineWidth = 5
+        ctx.stroke()
+      }
+      ctx.strokeStyle = `rgba(${r},${g},${bl},${alpha.toFixed(3)})`
+      ctx.lineWidth = 1.15 + (bin < 6 ? 0.5 : 0)
+      ctx.stroke()
+    }
+    if (okk[0]) {
+      const sz = b.size * 6 * Math.min(1.3, ss[0])
+      ctx.drawImage(glow(b.color), xs[0] - sz / 2, ys[0] - sz / 2, sz, sz)
+    }
+  }
+
+  // Rastro del Sol: una línea de luz hacia donde viene
+  function drawSun(t) {
+    const len = DRIFT * 5
+    const steps = 24
+    for (let i = 0; i < steps; i++) {
+      const a0 = (len * i) / steps, a1 = (len * (i + 1)) / steps
+      const p0 = project(-DIR[0] * a0, -DIR[1] * a0, -DIR[2] * a0)
+      if (!p0.ok) continue
+      const x0 = p0.x, y0 = p0.y
+      const p1 = project(-DIR[0] * a1, -DIR[1] * a1, -DIR[2] * a1)
+      if (!p1.ok) continue
+      const f = Math.pow(1 - i / steps, 1.4)
+      ctx.strokeStyle = `rgba(255,236,190,${(f * 0.55).toFixed(3)})`
+      ctx.lineWidth = 1.6
+      ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(p1.x, p1.y); ctx.stroke()
+      ctx.strokeStyle = `rgba(254,202,87,${(f * 0.12).toFixed(3)})`
+      ctx.lineWidth = 7
+      ctx.stroke()
+    }
+    const s = project(0, 0, 0)
+    const pulse = 1 + Math.sin(t * 2.2) * 0.03
+    const R = Math.max(70, Math.min(w, h) * 0.13) * pulse
+    const halo = ctx.createRadialGradient(s.x, s.y, 0, s.x, s.y, R)
+    halo.addColorStop(0, "rgba(255,250,235,1)")
+    halo.addColorStop(0.08, "rgba(255,240,205,0.95)")
+    halo.addColorStop(0.2, "rgba(254,202,87,0.28)")
+    halo.addColorStop(0.5, "rgba(254,202,87,0.06)")
+    halo.addColorStop(1, "rgba(254,202,87,0)")
+    ctx.fillStyle = halo
+    ctx.fillRect(s.x - R, s.y - R, R * 2, R * 2)
+  }
+
+  // Velo para que el texto se lea sobre la animación y unión suave con la página
+  function drawScrim() {
+    let g
+    if (mobile) {
+      g = ctx.createLinearGradient(0, 0, 0, h)
+      g.addColorStop(0, "rgba(10,10,12,0.9)")
+      g.addColorStop(0.4, "rgba(10,10,12,0.7)")
+      g.addColorStop(0.52, "rgba(10,10,12,0)")
+    } else {
+      g = ctx.createLinearGradient(0, 0, w, 0)
+      g.addColorStop(0, "rgba(10,10,12,0.92)")
+      g.addColorStop(0.42, "rgba(10,10,12,0.7)")
+      g.addColorStop(0.62, "rgba(10,10,12,0)")
+    }
+    ctx.fillStyle = g
+    ctx.fillRect(0, 0, w, h)
+    const b = ctx.createLinearGradient(0, h * 0.78, 0, h)
+    b.addColorStop(0, "rgba(18,18,18,0)")
+    b.addColorStop(1, "rgba(18,18,18,1)")
+    ctx.fillStyle = b
+    ctx.fillRect(0, h * 0.78, w, h * 0.22)
+  }
+
+  function frame(sec, dt) {
+    const t = sec / YEAR_SECONDS
+    yaw += (yawT - yaw) * Math.min(1, dt * 2.5)
+    pitch += (pitchT - pitch) * Math.min(1, dt * 2.5)
+    ctx.globalCompositeOperation = "source-over"
+    ctx.fillStyle = "#0a0a0c"
+    ctx.fillRect(0, 0, w, h)
+    drawStars(sec, dt)
+    ctx.globalCompositeOperation = "lighter"
+    drawSun(sec)
+    for (let i = bodies.length - 1; i >= 0; i--) drawTrail(bodies[i], t)
+    ctx.globalCompositeOperation = "source-over"
+    drawScrim()
+  }
+
+  // Interacción: la vista gira apenas hacia el puntero
+  const hero = cv.parentElement
+  if (!reduce && window.matchMedia("(pointer: fine)").matches) {
+    hero.addEventListener("pointermove", (e) => {
+      const r = hero.getBoundingClientRect()
+      yawT = ((e.clientX - r.left) / r.width - 0.5) * 0.22
+      pitchT = ((e.clientY - r.top) / r.height - 0.5) * 0.14
+    })
+    hero.addEventListener("pointerleave", () => { yawT = 0; pitchT = 0 })
+  }
+
+  resize()
+  const START = 2.2 * YEAR_SECONDS // arranca con las estelas ya formadas
+  if (reduce) {
+    frame(START, 0)
+    window.addEventListener("resize", () => { resize(); frame(START, 0) })
+    return
+  }
+
+  let raf = 0, last = 0, clock = START, visible = true
+  const loop = (ms) => {
+    const dt = last ? Math.min(0.05, (ms - last) / 1000) : 0
+    last = ms
+    clock += dt
+    frame(clock, dt)
+    raf = requestAnimationFrame(loop)
+  }
+  const play = () => { if (!raf && visible && !document.hidden) { last = 0; raf = requestAnimationFrame(loop) } }
+  const stop = () => { cancelAnimationFrame(raf); raf = 0 }
+  window.addEventListener("resize", () => { resize(); if (!raf) frame(clock, 0) })
+  document.addEventListener("visibilitychange", () => (document.hidden ? stop() : play()))
+  if ("IntersectionObserver" in window) {
+    new IntersectionObserver(([en]) => { visible = en.isIntersecting; visible ? play() : stop() }).observe(cv)
+  }
+  frame(clock, 0)
+  play()
+}
+
+/* ---------------------------------------------------------
+   7c'. Distorsión de luz en el agujero negro de la foto.
+   Un shader dibuja la misma imagen de fondo y, solo alrededor
+   del anillo, la curva como una lente gravitacional: atrae la
+   luz cercana, gira en un remolino lento y pulsa un brillo.
+   --------------------------------------------------------- */
+const LENS_IMG = { w: 2400, h: 1000, ringX: 687, ringY: 278, ringR: 60, crop: [307, 0, 760, 760] }
+
+const LENS_FS = `
+precision highp float;
+uniform sampler2D img;  // recorte de la foto alrededor del anillo
+uniform vec2 res;       // tamaño del canvas en px
+uniform vec2 cropOff;   // esquina del recorte en px
+uniform vec2 cropSize;  // tamaño del recorte en px
+uniform vec2 ring;      // centro del anillo en px
+uniform float R;        // radio del anillo en px
+uniform float time;
+
+float hash(vec2 p){ p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
+float noise(vec2 p){
+  vec2 i = floor(p), f = fract(p);
+  vec2 u = f * f * (3.0 - 2.0 * f);
+  return mix(mix(hash(i), hash(i + vec2(1.0, 0.0)), u.x), mix(hash(i + vec2(0.0, 1.0)), hash(i + vec2(1.0, 1.0)), u.x), u.y);
+}
+
+void main(){
+  vec2 px = vec2(gl_FragCoord.x, res.y - gl_FragCoord.y);
+  vec2 d = px - ring;
+  float r = length(d);
+  float k = R * R / (r * r + R * R * 0.5);           // fuerza: alta cerca del anillo
+  float zone = 1.0 - smoothstep(R * 2.2, R * 5.5, r);
+  // Dentro del anillo casi no hay distorsión: la línea del medio se mantiene recta
+  float inner = smoothstep(R * 0.9, R * 1.8, r);
+
+  // Lente: la luz se curva hacia el centro y "respira"
+  float pull = (0.22 + 0.1 * sin(time * 0.9)) * k * zone * (0.15 + 0.85 * inner);
+  // Remolino alrededor del anillo
+  float a = (0.38 + 0.18 * sin(time * 0.55)) * k * zone * inner;
+  mat2 rot = mat2(cos(a), -sin(a), sin(a), cos(a));
+  vec2 q = rot * (d * (1.0 - pull));
+  // Calor: ondulación que sube
+  vec2 sh = vec2(noise(px * 0.05 + vec2(0.0, time * 1.6)), noise(px * 0.05 + vec2(7.3, time * 1.3))) - 0.5;
+  q += sh * 6.0 * (1.0 - smoothstep(R * 0.7, R * 4.0, r)) * (0.1 + 0.9 * inner);
+
+  vec2 uv = (ring + q - cropOff) / cropSize;
+  vec3 col = texture2D(img, clamp(uv, vec2(0.002), vec2(0.998))).rgb;
+
+  // Brillo que pulsa
+  float pulse = 0.5 + 0.5 * sin(time * 1.3);
+  float glow = exp(-pow(max(r - R * 0.8, 0.0) / (R * 1.5), 1.1)) * (0.08 + 0.12 * pulse);
+  col += vec3(1.0, 0.93, 0.82) * glow;
+  // Fuera del círculo el canvas es transparente: se ve la foto original
+  float vis = 1.0 - smoothstep(R * 4.0, R * 5.8, r);
+  gl_FragColor = vec4(col * vis, vis);
+}`
+
+function setupLens() {
+  const cv = $("canvas[data-lens]")
+  if (!cv || !window.LENS_RING) return
+  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return
+  const section = cv.parentElement
+  let gl
+  try { gl = cv.getContext("webgl", { antialias: false, alpha: true, premultipliedAlpha: true }) } catch (e) {}
+  if (!gl) return
+  const compile = (type, src) => {
+    const sh = gl.createShader(type)
+    gl.shaderSource(sh, src)
+    gl.compileShader(sh)
+    if (!gl.getShaderParameter(sh, gl.COMPILE_STATUS)) { console.warn(gl.getShaderInfoLog(sh)); return null }
+    return sh
+  }
+  const vs = compile(gl.VERTEX_SHADER, "attribute vec2 p; void main(){ gl_Position = vec4(p, 0.0, 1.0); }")
+  const fs = compile(gl.FRAGMENT_SHADER, LENS_FS)
+  if (!vs || !fs) return
+  const prog = gl.createProgram()
+  gl.attachShader(prog, vs); gl.attachShader(prog, fs); gl.linkProgram(prog)
+  if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) return
+  gl.useProgram(prog)
+  const buf = gl.createBuffer()
+  gl.bindBuffer(gl.ARRAY_BUFFER, buf)
+  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, -1, 1, 1, -1, 1, 1]), gl.STATIC_DRAW)
+  const loc = gl.getAttribLocation(prog, "p")
+  gl.enableVertexAttribArray(loc)
+  gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0)
+  const U = (n) => gl.getUniformLocation(prog, n)
+  const uRes = U("res"), uCropOff = U("cropOff"), uCropSize = U("cropSize"), uRing = U("ring"), uR = U("R"), uTime = U("time")
+
+  // Misma posición que el fondo CSS (cover, 0% 50% en escritorio; 22% 0% en el teléfono)
+  const resize = () => {
+    const r = section.getBoundingClientRect()
+    const dpr = Math.min(window.devicePixelRatio || 1, 2)
+    const W = Math.max(1, Math.round(r.width * dpr)), H = Math.max(1, Math.round(r.height * dpr))
+    cv.width = W; cv.height = H
+    gl.viewport(0, 0, W, H)
+    const mobile = r.width <= 900
+    const s = Math.max(W / LENS_IMG.w, H / LENS_IMG.h)
+    const ox = (W - LENS_IMG.w * s) * (mobile ? 0.22 : 0), oy = (H - LENS_IMG.h * s) * (mobile ? 0 : 0.5)
+    const [cx, cy, cw, ch] = LENS_IMG.crop
+    gl.uniform2f(uRes, W, H)
+    gl.uniform2f(uCropOff, ox + cx * s, oy + cy * s)
+    gl.uniform2f(uCropSize, cw * s, ch * s)
+    gl.uniform2f(uRing, ox + LENS_IMG.ringX * s, oy + LENS_IMG.ringY * s)
+    gl.uniform1f(uR, LENS_IMG.ringR * s)
+  }
+
+  let raf = 0, visible = false, ready = false
+  const t0 = performance.now()
+  const draw = () => { gl.uniform1f(uTime, (performance.now() - t0) / 1000); gl.drawArrays(gl.TRIANGLES, 0, 6) }
+  const loop = () => { draw(); raf = requestAnimationFrame(loop) }
+  const play = () => { if (ready && !raf && visible && !document.hidden) raf = requestAnimationFrame(loop) }
+  const stop = () => { cancelAnimationFrame(raf); raf = 0 }
+
+  const img = new Image()
+  img.onload = () => {
+    const tex = gl.createTexture()
+    gl.bindTexture(gl.TEXTURE_2D, tex)
+    try {
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, img)
+    } catch (e) { return }
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR)
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR)
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE)
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE)
+    resize(); draw()
+    ready = true
+    cv.classList.add("is-ready")
+    play()
+  }
+  img.src = window.LENS_RING // data URI: funciona también sin servidor
+
+  window.addEventListener("resize", () => { if (ready) { resize(); draw() } })
+  document.addEventListener("visibilitychange", () => (document.hidden ? stop() : play()))
+  if ("IntersectionObserver" in window) {
+    new IntersectionObserver(([en]) => { visible = en.isIntersecting; visible ? play() : stop() }).observe(section)
+  } else { visible = true; play() }
+}
+
 function setupFields() {
   const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches
   $$("canvas[data-field]").forEach((cv) => {
@@ -1278,74 +1733,286 @@ function setupFields() {
 }
 
 /* ---------------------------------------------------------
-   7d. Galería circular: tarjetas en un anillo 3D que gira
-   con el scroll (sección fija) y con un giro lento automático.
+   7d. Passage Gallery: un túnel de proyectos que se recorre.
+   Las imágenes van en las cuatro paredes (izquierda, derecha,
+   techo y piso). La cámara avanza con el scroll y deriva sola;
+   al hacer clic en un proyecto, sale de la pared y vuela al
+   centro con su título. Todo con transformaciones CSS 3D.
    --------------------------------------------------------- */
-const gallery = { radius: 0, step: 0, auto: 0, rot: 0, running: false }
-
-function layoutGallery() {
-  const ring = $("#featuredProjects")
-  if (!ring || !ring.classList.contains("cg__ring")) return
-  const cards = $$(".cg__card", ring)
-  const n = cards.length || 1
-  const cw = ring.offsetWidth || 300
-  gallery.step = 360 / n
-  gallery.radius = Math.round(Math.max(cw * 1.2, (n * (cw + 36)) / (2 * Math.PI)))
-  cards.forEach((c, i) => {
-    c.dataset.angle = i * gallery.step
-    c.style.transform = `rotateY(${i * gallery.step}deg) translateZ(${gallery.radius}px)`
-  })
-  paintGallery()
+const passage = {
+  panels: [], cam: 0, target: 0, drift: 0, focus: null, running: false,
+  W: 0, H: 0, P: 800, S: 520, L: 0, slots: 6, order: [],
 }
 
-function paintGallery() {
-  const ring = $("#featuredProjects")
-  if (!ring) return
-  ring.style.transform = `translateZ(${-gallery.radius}px) rotateY(${gallery.rot}deg)`
-  $$(".cg__card", ring).forEach((c) => {
-    const a = ((+c.dataset.angle + gallery.rot) * Math.PI) / 180
-    const facing = (Math.cos(a) + 1) / 2 // 1 = de frente, 0 = de espaldas
-    c.style.opacity = (0.12 + 0.88 * Math.pow(facing, 1.6)).toFixed(3)
-    c.style.pointerEvents = facing > 0.75 ? "auto" : "none"
-    c.firstElementChild.tabIndex = facing > 0.75 ? 0 : -1
+// Celdas por pared: 2 filas en los laterales, 4 columnas en techo y piso.
+// Pared: 0 izquierda, 1 derecha, 2 techo, 3 piso
+const PASSAGE_CELLS = [2, 2, 4, 4]
+const PASSAGE_WALLS = [0, 2, 1, 3] // orden de reparto: izquierda, techo, derecha, piso
+const passageRand = (n) => ((Math.sin(n * 12.9898) * 43758.5453) % 1 + 1) % 1
+
+function buildPassage() {
+  const world = $(".pg__world")
+  if (!world) return
+  passage.order = [...PROJECTS.filter((p) => p.featured), ...PROJECTS.filter((p) => !p.featured)]
+  // Cada proyecto aparece hasta dos veces por vuelta del túnel: la lista completa y,
+  // a medio recorrido, la lista otra vez. Así hay más volumen sin repeticiones cercanas.
+  const list = [...passage.order, ...passage.order]
+  const n = list.length
+  passage.slots = Math.max(16, Math.ceil(n / 2)) // pasillo largo: las imágenes nacen muy al fondo
+  const used = new Set()
+  const html = list.map((p, k) => {
+    const slot = Math.floor((k * passage.slots) / n)
+    // la segunda vuelta de la lista va en otra pared, para variar
+    let wall = PASSAGE_WALLS[(k + Math.floor(k / passage.order.length)) % 4], lane = Math.floor(passageRand(k + 1) * PASSAGE_CELLS[wall])
+    for (let t = 0; used.has(`${slot}-${wall}-${lane}`) && t < 12; t++) {
+      lane = (lane + 1) % PASSAGE_CELLS[wall]
+      if (t % PASSAGE_CELLS[wall] === PASSAGE_CELLS[wall] - 1) wall = PASSAGE_WALLS[(PASSAGE_WALLS.indexOf(wall) + 1) % 4]
+    }
+    used.add(`${slot}-${wall}-${lane}`)
+    return `<div class="pg__panel" data-id="${p.id}" data-wall="${wall}" data-lane="${lane}" data-slot="${slot}">${thumb(p)}</div>`
   })
+  world.innerHTML = html.join("")
+  // La rejilla se dibuja en un canvas (líneas suavizadas, sin parpadeo)
+  const view = world.parentElement
+  if (!$(".pg__lines", view)) view.insertAdjacentHTML("afterbegin", '<canvas class="pg__lines"></canvas>')
+  passage.panels = $$(".pg__panel", world).map((el) => ({
+    el, id: el.dataset.id, wall: +el.dataset.wall, lane: +el.dataset.lane, slot: +el.dataset.slot,
+  }))
+  passage.focus = null
+  layoutPassage()
+  paintPassage()
 }
 
-function setupGallery() {
-  const g = $("#workGallery")
-  if (!g) return
+function layoutPassage() {
+  const view = $(".pg__view")
+  if (!view) return
+  const r = view.getBoundingClientRect()
+  passage.W = r.width; passage.H = r.height
+  const mobile = r.width < 700
+  passage.P = Math.round(Math.max(r.width, r.height) * (mobile ? 0.56 : 0.44))
+  view.style.perspective = passage.P + "px"
+  passage.S = Math.round(Math.max(r.width, r.height) * (mobile ? 0.55 : 0.36))
+  passage.L = passage.S * passage.slots
+  const hw = passage.W / 2, hh = passage.H / 2, S = passage.S, L = passage.L
+  // Canvas de la rejilla, a la resolución de la pantalla
+  const cv = $(".pg__lines", view)
+  if (cv) {
+    const dpr = Math.min(window.devicePixelRatio || 1, 2)
+    cv.width = Math.round(passage.W * dpr); cv.height = Math.round(passage.H * dpr)
+    passage.ctx = cv.getContext("2d")
+    passage.ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
+  }
+  // Cada imagen ocupa su celda de la cuadrícula, con un pequeño margen
+  for (const p of passage.panels) {
+    const side = p.wall < 2
+    p.w = S * 0.86
+    p.h = side ? hh * 0.86 : (passage.W / 4) * 0.86
+    if (!side) [p.w, p.h] = [p.h, p.w] // en techo y piso el ancho va a lo largo del túnel
+    if (p !== passage.focus) setPanelSize(p, p.w, p.h)
+  }
+}
+
+function setPanelSize(p, w, h) {
+  const s = p.el.style
+  s.width = w + "px"; s.height = h + "px"; s.marginLeft = -w / 2 + "px"; s.marginTop = -h / 2 + "px"
+}
+
+// Posición de una imagen en su pared para la cámara actual
+function panelPose(p) {
+  const { W, H, S, L, P, cam } = passage
+  const hw = W / 2, hh = H / 2
+  let z = (((-p.slot * S + cam) % L) + L) % L - (L - S) // de -(L-S) (lejos) a S (cerca)
+  // Centro de la celda: 2 filas en los laterales (alto/2) y 4 columnas en techo y piso (ancho/4)
+  const off = p.wall < 2 ? (p.lane - 0.5) * hh : (p.lane - 1.5) * (W / 4)
+  const e = 1 // la imagen va 1 px delante de la rejilla
+  let tf
+  if (p.wall === 0) tf = `translate3d(${-hw + e}px,${off}px,${z}px) rotateY(90deg)`
+  else if (p.wall === 1) tf = `translate3d(${hw - e}px,${off}px,${z}px) rotateY(-90deg)`
+  else if (p.wall === 2) tf = `translate3d(${off}px,${-hh + e}px,${z}px) rotateX(-90deg)`
+  else tf = `translate3d(${off}px,${hh - e}px,${z}px) rotateX(90deg)`
+  // Profundidad: al fondo nacen tenues y desenfocadas; al acercarse se aclaran y enfocan
+  const far = Math.min(1, Math.max(0, (-z - S * 0.5) / (L - S * 1.5))) // 0 cerca · 1 al fondo
+  const born = Math.min(1, Math.max(0, (z + (L - S)) / (S * 1.6)))      // aparición suave al nacer
+  const gone = z > P * 0.6
+  return {
+    tf,
+    opacity: gone ? 0 : born * (1 - far * 0.55),
+    blur: (far * far * 12).toFixed(2) + "px",
+    bright: (1 - far * 0.55).toFixed(3),
+    z,
+  }
+}
+
+function paintPassage() {
+  for (const p of passage.panels) {
+    if (p === passage.focus || p.returning) continue
+    const pose = panelPose(p)
+    p.el.style.transform = pose.tf
+    p.el.style.opacity = pose.opacity
+    p.el.style.setProperty("--pg-blur", pose.blur)
+    p.el.style.setProperty("--pg-bright", pose.bright)
+    p.el.style.visibility = pose.opacity < 0.02 ? "hidden" : "visible"
+  }
+  drawPassageGrid()
+}
+
+// Rejilla del túnel: líneas a lo largo del pasillo (bordes y divisiones de celdas)
+// y anillos entre una fila de imágenes y la siguiente. Proyección igual a la de CSS.
+function drawPassageGrid() {
+  const ctx = passage.ctx
+  if (!ctx) return
+  const { W, H, S, L, P, cam } = passage
+  const hw = W / 2, hh = H / 2, cx = W / 2, cy = H / 2
+  const zNear = Math.min(S, P * 0.82), zFar = -(L - S) // la rejilla termina donde nacen las imágenes
+  const pr = (x, y, z) => { const k = P / (P - z); return [cx + x * k, cy + y * k] }
+  const fade = (z) => Math.max(0, Math.min(1, 1 - (-z - S) / (L - S * 1.6)))
+  ctx.clearRect(0, 0, W, H)
+  ctx.lineCap = "butt"
+  // Líneas a lo largo del pasillo: bordes y divisiones de celdas
+  const along = [
+    ...[-hh, 0, hh].flatMap((y) => [[-hw, y], [hw, y]]),            // laterales: 2 filas
+    ...[-hw, -hw / 2, 0, hw / 2, hw].flatMap((x) => [[x, -hh], [x, hh]]), // techo y piso: 4 columnas
+  ]
+  // Se dibujan por tramos de profundidad con la misma opacidad y grosor que los anillos
+  const step = S / 2
+  for (let z0 = zNear; z0 > zFar; z0 -= step) {
+    const z1 = Math.max(zFar, z0 - step)
+    const f = fade((z0 + z1) / 2)
+    if (f < 0.01) break
+    ctx.strokeStyle = `rgba(92,92,100,${(0.04 + 0.5 * Math.pow(f, 1.8)).toFixed(3)})` // gris
+    ctx.lineWidth = 0.6 + 0.4 * f // máximo 1 px de cerca
+    ctx.beginPath()
+    for (const [x, y] of along) {
+      const a0 = pr(x, y, z0), a1 = pr(x, y, z1)
+      ctx.moveTo(a0[0], a0[1]); ctx.lineTo(a1[0], a1[1])
+    }
+    ctx.stroke()
+  }
+  // Anillos: justo entre filas de imágenes (centro de fila ± S/2)
+  const c = ((cam % S) + S) % S
+  for (let z = c + S / 2; z > zFar; z -= S) {
+    if (z > zNear) continue
+    const f = fade(z)
+    if (f < 0.02) break
+    const k = P / (P - z)
+    // Cerca: más nítidos y marcados; al fondo: cada vez más tenues
+    ctx.strokeStyle = `rgba(92,92,100,${(0.04 + 0.5 * Math.pow(f, 1.8)).toFixed(3)})` // gris
+    ctx.lineWidth = 0.6 + 0.4 * f // máximo 1 px de cerca
+    ctx.strokeRect(cx - hw * k, cy - hh * k, W * k, H * k)
+  }
+  ctx.lineWidth = 1
+}
+
+// Llevar un proyecto al centro, de frente
+function focusPassage(panel) {
+  const sec = $("#workGallery")
+  if (!panel || !sec) return
+  if (passage.focus && passage.focus !== panel) unfocusPassage(true)
+  passage.focus = panel
+  const vw = passage.W
+  const w = Math.min(vw * (vw < 700 ? 0.84 : 0.5), 760), h = w * 0.62
+  const el = panel.el
+  el.classList.add("is-focus")
+  el.style.visibility = "visible"
+  el.style.transition = "transform 0.9s var(--ease), width 0.9s var(--ease), height 0.9s var(--ease), margin 0.9s var(--ease), opacity 0.5s"
+  requestAnimationFrame(() => {
+    setPanelSize(panel, w, h)
+    el.style.transform = `translate3d(0,${-passage.H * 0.06}px,0px)`
+    el.style.opacity = 1
+  })
+  sec.classList.add("is-focus")
+  const idx = passage.order.findIndex((p) => p.id === panel.id)
+  const proj = passage.order[idx]
+  const pad = (n) => String(n).padStart(2, "0")
+  $(".pg__title", sec).textContent = proj.title
+  $(".pg__count", sec).textContent = `${pad(idx + 1)} / ${pad(passage.order.length)} · ${tx(proj.type)}`
+  $(".pg__open", sec).dataset.project = proj.id
+}
+
+function unfocusPassage(instant) {
+  const p = passage.focus
+  const sec = $("#workGallery")
+  if (!p) return
+  passage.focus = null
+  sec && sec.classList.remove("is-focus")
+  p.el.classList.remove("is-focus")
+  const pose = panelPose(p)
+  if (instant) {
+    p.el.style.transition = ""
+    setPanelSize(p, p.w, p.h)
+    return
+  }
+  p.returning = true
+  setPanelSize(p, p.w, p.h)
+  p.el.style.transform = pose.tf
+  p.el.style.opacity = pose.opacity
+  setTimeout(() => { p.el.style.transition = ""; p.returning = false }, 900)
+}
+
+function setupPassage() {
+  const sec = $("#workGallery")
+  if (!sec || !$(".pg__view", sec)) return
   const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches
-  let last = performance.now()
-  let lastScroll = window.scrollY
-  let idleSince = performance.now()
-  let raf = 0
+  let raf = 0, last = performance.now(), lastScroll = window.scrollY, idleSince = 0
 
   const tick = (now) => {
     const dt = Math.min(now - last, 64)
     last = now
-    const range = g.offsetHeight - window.innerHeight
-    const top = g.getBoundingClientRect().top
+    const range = sec.offsetHeight - window.innerHeight
+    const top = sec.getBoundingClientRect().top
     const progress = range > 0 ? Math.min(1, Math.max(0, -top / range)) : 0
     if (window.scrollY !== lastScroll) { lastScroll = window.scrollY; idleSince = now }
-    // Giro automático suave cuando el usuario no está desplazándose
-    const mobile = window.matchMedia("(max-width: 640px)").matches
-    const idle = now - idleSince > 600
-    // Escritorio: giro automático lento. Móvil: sin giro y, al soltar, encaja una tarjeta al centro.
-    if (!reduce && idle && !mobile) gallery.auto += dt * 0.006
-    let target = -progress * 360 - gallery.auto
-    if (mobile && idle && gallery.step) target = Math.round(target / gallery.step) * gallery.step
-    gallery.rot += (target - gallery.rot) * 0.12 // suavizado
-    paintGallery()
-    if (gallery.running) raf = requestAnimationFrame(tick)
+    if (!passage.focus) {
+      // Deriva lenta hacia adelante cuando nadie desplaza la página
+      if (!reduce && now - idleSince > 500) passage.drift += dt * 0.05
+      passage.target = progress * passage.L * 1.6 + passage.drift
+      passage.cam += (passage.target - passage.cam) * 0.09
+      paintPassage()
+    }
+    if (passage.running) raf = requestAnimationFrame(tick)
   }
+  const start = () => { if (passage.running) return; passage.running = true; last = performance.now(); raf = requestAnimationFrame(tick) }
+  const stop = () => { passage.running = false; cancelAnimationFrame(raf) }
 
-  const start = () => { if (gallery.running) return; gallery.running = true; last = performance.now(); raf = requestAnimationFrame(tick) }
-  const stop = () => { gallery.running = false; cancelAnimationFrame(raf) }
-
+  // Clic en una imagen del túnel: al centro. Clic en la imagen enfocada o fuera: vuelve a su pared.
+  sec.addEventListener("click", (e) => {
+    if (e.target.closest(".pg__open")) return // abre el detalle (manejador general de data-project)
+    // Botón de ayuda: salir de la galería y bajar a la sección siguiente
+    if (e.target.closest(".pg__hint")) {
+      const navH = ($("#nav") && $("#nav").offsetHeight) || 0
+      window.scrollTo({ top: sec.getBoundingClientRect().bottom + window.scrollY - navH, behavior: reduce ? "auto" : "smooth" })
+      return
+    }
+    // Con un proyecto abierto, cualquier clic (también sobre otra imagen) solo lo cierra
+    if (passage.focus) {
+      if (e.target.closest(".pg__caption")) return
+      unfocusPassage()
+      return
+    }
+    const el = e.target.closest(".pg__panel")
+    if (el) focusPassage(passage.panels.find((p) => p.el === el))
+  })
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape" && passage.focus) unfocusPassage() })
+  // Teclado: al enfocar un proyecto de la lista accesible, el túnel lo trae al centro
+  sec.addEventListener("focusin", (e) => {
+    const b = e.target.closest("[data-pass]")
+    if (!b) return
+    const id = b.dataset.pass
+    const near = passage.panels
+      .filter((p) => p.id === id)
+      .map((p) => ({ p, z: panelPose(p).z }))
+      .filter((o) => o.z < 0)
+      .sort((a, b) => b.z - a.z)[0]
+    if (near) focusPassage(near.p)
+  })
+  // Al alejarse de la galería, lo enfocado vuelve a su pared
   if ("IntersectionObserver" in window) {
-    new IntersectionObserver(([en]) => (en.isIntersecting ? start() : stop())).observe(g)
+    new IntersectionObserver(([en]) => {
+      if (en.isIntersecting) start()
+      else { stop(); unfocusPassage(true) }
+    }).observe(sec)
   } else start()
-  window.addEventListener("resize", layoutGallery)
+  window.addEventListener("resize", () => { layoutPassage(); paintPassage() })
 }
 
 /* ---------------------------------------------------------
@@ -1448,7 +2115,9 @@ document.addEventListener("DOMContentLoaded", () => {
   applyLang(loadLang()) // también dibuja los proyectos
   setupModal()
   setupFields()
-  setupGallery()
+  setupOrbit()
+  setupLens()
+  setupPassage()
   setupProgress()
   observeReveal()
   const y = $("#year")

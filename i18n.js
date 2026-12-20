@@ -5,7 +5,7 @@
 const I18N = {
   en: {
     "meta.title": "OtreDev | Web Development, Apps & AI Automation in Orlando, FL",
-    "meta.desc": "OtreDev is a software studio in Orlando, FL that builds websites, web and mobile apps and AI automations for small businesses in the US and Latin America.",
+    "meta.desc": "OtreDev: freelance software developer in Orlando, FL building websites, web and mobile apps and AI automations for small businesses in the US and Latin America.",
     "meta.pfTitle": "Portfolio | Websites, Apps and Automation Projects | OtreDev",
     "meta.pfDesc": "Websites, web apps, tools and games built by OtreDev for clients in Orlando, FL and Latin America, with the challenge, solution and tech stack of each project.",
     "founder.alt": "Heberto Urribarri, founder of OtreDev",
@@ -19,7 +19,7 @@ const I18N = {
     "nav.open": "Open menu",
     "nav.close": "Close menu",
 
-    "hero.eyebrow": "Software studio · Orlando, FL",
+    "hero.eyebrow": "Freelance developer · Orlando, FL",
     "hero.title": "Software for your business, accelerated by AI.",
     "hero.lead": "Websites, apps and automations for small businesses and growing companies. 6+ years turning manual processes into software that pays for itself.",
     "hero.cta1": "Start your project",
@@ -81,7 +81,7 @@ const I18N = {
     "proj.kicker": "Projects",
     "proj.title": "Recent work",
     "proj.all": "View all work",
-    "proj.hint": "Scroll to rotate the gallery",
+    "proj.hint": "Scroll to glide through · click a project",
     "proj.more": "View project",
     "proj.client": "Client",
     "proj.personal": "Personal",
@@ -146,7 +146,7 @@ const I18N = {
     "wa.subject": "Subject",
     "wa.msg": "Message",
 
-    "footer.desc": "Software studio in Orlando, FL. Websites, apps and automations for businesses in the US and Latin America.",
+    "footer.desc": "Freelance software developer in Orlando, FL. Websites, apps and automations for businesses in the US and Latin America.",
     "footer.company": "Company",
     "footer.services": "Services",
     "footer.contact": "Contact",
@@ -239,7 +239,7 @@ const I18N = {
 
   es: {
     "meta.title": "OtreDev | Desarrollo web, apps y automatización con IA en Orlando, FL",
-    "meta.desc": "OtreDev es un estudio de software en Orlando, FL que crea sitios web, apps web y móviles y automatizaciones con IA para pymes en EE. UU. y Latinoamérica.",
+    "meta.desc": "OtreDev: desarrollador de software freelance en Orlando, FL. Sitios web, apps web y móviles y automatizaciones con IA para pymes en EE. UU. y Latinoamérica.",
     "meta.pfTitle": "Portafolio | Sitios web, apps y automatizaciones | OtreDev",
     "meta.pfDesc": "Sitios web, apps, herramientas y juegos creados por OtreDev para clientes en Orlando, FL y Latinoamérica, con el reto, la solución y la tecnología de cada proyecto.",
     "founder.alt": "Heberto Urribarri, fundador de OtreDev",
@@ -253,7 +253,7 @@ const I18N = {
     "nav.open": "Abrir menú",
     "nav.close": "Cerrar menú",
 
-    "hero.eyebrow": "Estudio de software · Orlando, FL",
+    "hero.eyebrow": "Desarrollador freelance · Orlando, FL",
     "hero.title": "Software para tu negocio, acelerado con IA.",
     "hero.lead": "Sitios web, apps y automatizaciones para pymes y empresas en crecimiento. Más de 6 años convirtiendo procesos manuales en software que se paga solo.",
     "hero.cta1": "Inicia tu proyecto",
@@ -315,7 +315,7 @@ const I18N = {
     "proj.kicker": "Proyectos",
     "proj.title": "Trabajo reciente",
     "proj.all": "Ver todo el trabajo",
-    "proj.hint": "Desplázate para girar la galería",
+    "proj.hint": "Desplázate para avanzar · toca un proyecto",
     "proj.more": "Ver proyecto",
     "proj.client": "Cliente",
     "proj.personal": "Personal",
@@ -380,7 +380,7 @@ const I18N = {
     "wa.subject": "Asunto",
     "wa.msg": "Mensaje",
 
-    "footer.desc": "Estudio de software en Orlando, FL. Sitios web, apps y automatizaciones para negocios en EE. UU. y Latinoamérica.",
+    "footer.desc": "Desarrollador de software freelance en Orlando, FL. Sitios web, apps y automatizaciones para negocios en EE. UU. y Latinoamérica.",
     "footer.company": "Empresa",
     "footer.services": "Servicios",
     "footer.contact": "Contacto",
