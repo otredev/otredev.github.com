@@ -177,6 +177,31 @@ const PROJECTS = [
     url: "https://steamcommunity.com/sharedfiles/filedetails/?id=3552720352",
   },
   {
+    id: "lindav",
+    title: "Linda V Beauty Salon",
+    kind: "client",
+    category: "client",
+    image: "img/projects/lindav.jpg",
+    layout: "site",
+    colors: ["#503e66", "#efe3ee"],
+    featured: true,
+    type: { en: "Web app · Online booking", es: "App web · Reservas en línea" },
+    summary: {
+      en: "Website with online booking and an admin panel for a beauty salon in Valledupar, Colombia: clients pick the service, the stylist and the time, and the appointment is confirmed instantly.",
+      es: "Sitio web con reservas en línea y panel de administración para un salón de belleza en Valledupar, Colombia: la clienta elige el servicio, la profesional y la hora, y la cita queda confirmada al instante.",
+    },
+    challenge: {
+      en: "The salon took every appointment by phone and WhatsApp, which meant double bookings, forgotten appointments and hours spent answering messages instead of serving clients.",
+      es: "El salón tomaba cada cita por teléfono y WhatsApp, lo que causaba citas cruzadas, olvidos y horas respondiendo mensajes en vez de atender a las clientas.",
+    },
+    solution: {
+      en: "A single Cloudflare Worker serves the React site and the Hono API on D1. Clients book several services in one appointment, then reschedule or cancel from their own link and get push reminders a day and two hours before. A database trigger rejects any overlapping appointment for the same stylist, even when two requests arrive at once, and repeated submissions return the same booking. The admin panel covers the agenda, team, services, clients, messages and the site's content, with two permission levels (stylists don't see phone numbers or the client list) and an audit log. Everything is stored in UTC and shown in Bogotá time, consent is kept as a versioned history, and daily backups go to R2 with an automated restore test.",
+      es: "Un solo Worker de Cloudflare sirve la web en React y la API en Hono sobre D1. La clienta reserva varios servicios en una misma cita, la cambia o cancela desde su propio enlace y recibe recordatorios push un día y dos horas antes. Un disparador en la base de datos rechaza cualquier cita que se cruce con otra de la misma profesional, aunque lleguen al mismo tiempo, y un envío repetido devuelve la misma reserva. El panel cubre la agenda, el equipo, los servicios, las clientas, los mensajes y el contenido del sitio, con dos niveles de permiso (las profesionales no ven celulares ni la lista de clientas) y registro de acciones. Todo se guarda en UTC y se muestra en hora de Bogotá, el consentimiento queda como historial con versión, y las copias diarias van a R2 con prueba automática de restauración.",
+    },
+    technologies: ["React 19", "TypeScript", "Tailwind CSS", "Hono", "Drizzle ORM", "Cloudflare Workers", "D1", "R2", "Web Push", "Vitest"],
+    repo: "https://github.com/otredev/Reservas-Salon-de-belleza",
+  },
+  {
     id: "rose",
     title: "Rose Multi Services Group",
     kind: "client",

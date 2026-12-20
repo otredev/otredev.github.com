@@ -90,6 +90,16 @@ Interactive blackboard wallpaper for Wallpaper Engine, published on Steam.
 - Live: https://steamcommunity.com/sharedfiles/filedetails/?id=3552720352
 - Details: https://otredev.pages.dev/portfolio#blackboard
 
+### Linda V Beauty Salon (Web app · Online booking, client project)
+
+Website with online booking and an admin panel for a beauty salon in Valledupar, Colombia: clients pick the service, the stylist and the time, and the appointment is confirmed instantly.
+
+- Challenge: The salon took every appointment by phone and WhatsApp, which meant double bookings, forgotten appointments and hours spent answering messages instead of serving clients.
+- Solution: A single Cloudflare Worker serves the React site and the Hono API on D1. Clients book several services in one appointment, then reschedule or cancel from their own link and get push reminders a day and two hours before. A database trigger rejects any overlapping appointment for the same stylist, even when two requests arrive at once, and repeated submissions return the same booking. The admin panel covers the agenda, team, services, clients, messages and the site's content, with two permission levels (stylists don't see phone numbers or the client list) and an audit log. Everything is stored in UTC and shown in Bogotá time, consent is kept as a versioned history, and daily backups go to R2 with an automated restore test.
+- Stack: React 19, TypeScript, Tailwind CSS, Hono, Drizzle ORM, Cloudflare Workers, D1, R2, Web Push, Vitest
+- Code: https://github.com/otredev/Reservas-Salon-de-belleza
+- Details: https://otredev.pages.dev/portfolio#lindav
+
 ### Rose Multi Services Group (WordPress · Cleaning services, client project)
 
 Bilingual WordPress site for a residential and commercial cleaning company in Orlando, FL.
