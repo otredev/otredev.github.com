@@ -2028,6 +2028,18 @@ function setupPassage() {
 }
 
 /* ---------------------------------------------------------
+   7e. Sin clic derecho, sin selección de texto y sin arrastrar
+   imágenes. Los campos de texto (formulario) siguen funcionando
+   normal para poder escribir, copiar y pegar.
+   --------------------------------------------------------- */
+function setupProtect() {
+  const editable = (el) => el && el.closest && el.closest("input, textarea, select, [contenteditable]")
+  document.addEventListener("contextmenu", (e) => { if (!editable(e.target)) e.preventDefault() })
+  document.addEventListener("selectstart", (e) => { if (!editable(e.target)) e.preventDefault() })
+  document.addEventListener("dragstart", (e) => { if (e.target.closest && e.target.closest("img, a")) e.preventDefault() })
+}
+
+/* ---------------------------------------------------------
    8. Navegación y animaciones
    --------------------------------------------------------- */
 function setupNav() {
@@ -2130,6 +2142,7 @@ document.addEventListener("DOMContentLoaded", () => {
   setupOrbit()
   setupLens()
   setupPassage()
+  setupProtect()
   setupProgress()
   observeReveal()
   const y = $("#year")

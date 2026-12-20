@@ -8,6 +8,11 @@
    (Chrome, Samsung Internet, Opera…) o de extensiones no los cambia */
 :root { color-scheme: dark only; }
 
+/* Sin selección de texto ni arrastre de imágenes (los campos del formulario sí) */
+body { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+img { -webkit-user-drag: none; user-drag: none; }
+input, textarea, select, [contenteditable] { -webkit-user-select: text; user-select: text; -webkit-touch-callout: default; }
+
 :root {
   --bg: #121212;
   --surface: #191919;
