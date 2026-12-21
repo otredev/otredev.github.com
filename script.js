@@ -1741,17 +1741,18 @@ function setupFields() {
    --------------------------------------------------------- */
 const passage = {
   panels: [], cam: 0, target: 0, drift: 0, focus: null, running: false,
-  W: 0, H: 0, P: 800, S: 520, L: 0, slots: 6, cols: 4, order: [],
+  W: 0, H: 0, P: 800, S: 520, L: 0, slots: 6, rows: 2, cols: 4, order: [],
 }
 
 // Celdas por pared: 2 filas en los laterales, 4 columnas en techo y piso.
 // Pared: 0 izquierda, 1 derecha, 2 techo, 3 piso
-// En el teléfono (menos de 700 px) el techo y el piso tienen 2 columnas en vez de 4
-const passageCols = () => {
+// Cuadrícula: escritorio 2 filas en los laterales y 4 columnas arriba y abajo;
+// teléfono (menos de 700 px) más denso: 6 filas y 4 columnas, con celdas casi cuadradas
+const passageGrid = () => {
   const v = $(".pg__view")
-  return v && v.getBoundingClientRect().width < 700 ? 2 : 4
+  return v && v.getBoundingClientRect().width < 700 ? { rows: 6, cols: 4 } : { rows: 2, cols: 4 }
 }
-const passageCells = () => [2, 2, passage.cols, passage.cols]
+const passageCells = () => [passage.rows, passage.rows, passage.cols, passage.cols]
 const PASSAGE_WALLS = [0, 2, 1, 3] // orden de reparto: izquierda, techo, derecha, piso
 const passageRand = (n) => ((Math.sin(n * 12.9898) * 43758.5453) % 1 + 1) % 1
 
@@ -1759,13 +1760,14 @@ function buildPassage() {
   const world = $(".pg__world")
   if (!world) return
   passage.order = [...PROJECTS.filter((p) => p.featured), ...PROJECTS.filter((p) => !p.featured)]
-  passage.cols = passageCols()
+  Object.assign(passage, passageGrid())
   const PASSAGE_CELLS = passageCells()
-  // Cada proyecto aparece hasta dos veces por vuelta del túnel: la lista completa y,
-  // a medio recorrido, la lista otra vez. Así hay más volumen sin repeticiones cercanas.
-  const list = [...passage.order, ...passage.order]
+  // Cada proyecto aparece varias veces por vuelta del túnel, siempre en el mismo orden,
+  // así las repeticiones quedan separadas: 2 en escritorio y 6 en el teléfono (cuadrícula más densa).
+  const copies = passage.rows > 2 ? 6 : 2
+  const list = Array.from({ length: copies }, () => passage.order).flat()
   const n = list.length
-  passage.slots = Math.max(16, Math.ceil(n / 2)) // pasillo largo: las imágenes nacen muy al fondo
+  passage.slots = Math.max(16, Math.ceil(n / copies)) // mismo largo; en el teléfono más imágenes por fila
   const used = new Set()
   const html = list.map((p, k) => {
     const slot = Math.floor((k * passage.slots) / n)
@@ -1798,7 +1800,10 @@ function layoutPassage() {
   const mobile = r.width < 700
   passage.P = Math.round(Math.max(r.width, r.height) * (mobile ? 0.56 : 0.44))
   view.style.perspective = passage.P + "px"
-  passage.S = Math.round(Math.max(r.width, r.height) * (mobile ? 0.55 : 0.36))
+  // Profundidad de cada celda: en el teléfono casi cuadrada, como el resto de la cuadrícula
+  passage.S = mobile
+    ? Math.round(Math.max(r.height / passage.rows, r.width / passage.cols) * 1.05)
+    : Math.round(Math.max(r.width, r.height) * 0.36)
   passage.L = passage.S * passage.slots
   const hw = passage.W / 2, hh = passage.H / 2, S = passage.S, L = passage.L
   // Canvas de la rejilla, a la resolución de la pantalla
@@ -1813,7 +1818,7 @@ function layoutPassage() {
   for (const p of passage.panels) {
     const side = p.wall < 2
     p.w = S * 0.86
-    p.h = side ? hh * 0.86 : (passage.W / passage.cols) * 0.86
+    p.h = side ? (passage.H / passage.rows) * 0.86 : (passage.W / passage.cols) * 0.86
     if (!side) [p.w, p.h] = [p.h, p.w] // en techo y piso el ancho va a lo largo del túnel
     if (p !== passage.focus) setPanelSize(p, p.w, p.h)
   }
@@ -1830,8 +1835,8 @@ function panelPose(p) {
   const hw = W / 2, hh = H / 2
   let z = (((-p.slot * S + cam) % L) + L) % L - (L - S) // de -(L-S) (lejos) a S (cerca)
   // Centro de la celda: 2 filas en los laterales (alto/2) y 4 columnas en techo y piso (ancho/4)
-  const cols = passage.cols
-  const off = p.wall < 2 ? (p.lane - 0.5) * hh : (p.lane - (cols - 1) / 2) * (W / cols)
+  const { rows, cols } = passage
+  const off = p.wall < 2 ? (p.lane - (rows - 1) / 2) * (H / rows) : (p.lane - (cols - 1) / 2) * (W / cols)
   const e = 1 // la imagen va 1 px delante de la rejilla
   let tf
   if (p.wall === 0) tf = `translate3d(${-hw + e}px,${off}px,${z}px) rotateY(90deg)`
@@ -1878,9 +1883,10 @@ function drawPassageGrid() {
   ctx.lineCap = "butt"
   // Líneas a lo largo del pasillo: bordes y divisiones de celdas
   const along = [
-    ...[-hh, 0, hh].flatMap((y) => [[-hw, y], [hw, y]]),            // laterales: 2 filas
+    ...Array.from({ length: passage.rows + 1 }, (_, i) => -hh + (i * H) / passage.rows)
+      .flatMap((y) => [[-hw, y], [hw, y]]), // laterales: 2 filas (6 en el teléfono)
     ...Array.from({ length: passage.cols + 1 }, (_, i) => -hw + (i * W) / passage.cols)
-      .flatMap((x) => [[x, -hh], [x, hh]]), // techo y piso: 4 columnas (2 en el teléfono)
+      .flatMap((x) => [[x, -hh], [x, hh]]), // techo y piso: 4 columnas
   ]
   // Se dibujan por tramos de profundidad con la misma opacidad y grosor que los anillos
   const step = S / 2
@@ -2022,7 +2028,8 @@ function setupPassage() {
     }).observe(sec)
   } else start()
   window.addEventListener("resize", () => {
-    if (passageCols() !== passage.cols) { unfocusPassage(true); buildPassage() } // cambia entre 2 y 4 columnas
+    const g = passageGrid()
+    if (g.rows !== passage.rows || g.cols !== passage.cols) { unfocusPassage(true); buildPassage() } // cambia la cuadrícula
     else { layoutPassage(); paintPassage() }
   })
 }

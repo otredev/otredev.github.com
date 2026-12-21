@@ -940,6 +940,9 @@ body {
   clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap;
 }
 @media (max-width: 700px) {
+  /* En el teléfono hay muchas más imágenes: sin desenfoque (solo opacidad) para que vaya fluido */
+  .pg__panel { filter: none; }
+  .pg.is-focus .pg__panel:not(.is-focus) { filter: brightness(0.18); }
   .pg { height: 190vh; }
   .pg__caption { bottom: 12vh; }
 }
