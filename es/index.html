@@ -73,6 +73,10 @@
         <a href="portfolio.html" class="nav__link" data-i18n="nav.projects">Trabajo</a>
         <a href="#proceso" class="nav__link" data-i18n="nav.process">Proceso</a>
         <a href="#fundador" class="nav__link" data-i18n="nav.about">Sobre mí</a>
+        <a href="#referidos" class="btn btn--ghost btn--sm nav__refer">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12v9H4v-9M2 7h20v5H2zM12 21V7M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7zM12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z"/></svg>
+          <span data-i18n="nav.refer">Recomienda y gana</span>
+        </a>
         <button type="button" class="btn btn--primary btn--sm nav__cta" data-ask>
           <span data-i18n="nav.cta">Contáctanos</span>
           <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
@@ -469,6 +473,56 @@
       </div>
     </section>
 
+    <!-- ============ REFERIDOS ============ -->
+    <section class="section" id="referidos">
+      <div class="container">
+        <div class="refer reveal">
+          <div class="refer__copy">
+            <span class="label label--coral" data-i18n="ref.kicker">Programa de referidos</span>
+            <h2 class="h2" data-i18n="ref.title">Recomienda OtreDev y gana</h2>
+            <p class="lead" data-i18n-html="ref.lead">¿Conoces un negocio que necesita una web, una app o una automatización? Comparte tu enlace y gana el <strong>10% del primer proyecto</strong> que me contrate: el proyecto por el que me contacta.</p>
+            <ol class="refer__steps">
+              <li><span>01</span><p data-i18n="ref.s1">Pide tu enlace con este formulario. Reviso cada solicitud personalmente y te envío tu enlace y tu página privada.</p></li>
+              <li><span>02</span><p data-i18n="ref.s2">Compártelo con negocios que necesiten software. Quien haga clic y me contacte dentro de los 30 días siguientes queda a tu nombre.</p></li>
+              <li><span>03</span><p data-i18n="ref.s3">Cobras el 10% de ese primer proyecto cuando el cliente lo paga. No cuentan mantenimientos, suscripciones ni proyectos posteriores. Síguelo todo en tu página privada.</p></li>
+            </ol>
+            <a href="referral-terms.html" class="link-arrow refer__terms"><span data-i18n="ref.terms">Leer las condiciones del programa</span> <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+          </div>
+          <form class="refer__form" id="referForm" novalidate>
+            <div class="ask__row">
+              <label class="ask__field">
+                <span data-i18n="ref.f.name">Tu nombre</span>
+                <input class="ask__input" name="name" type="text" autocomplete="name" maxlength="120" required>
+                <em class="ask__error" data-error="name"></em>
+              </label>
+              <label class="ask__field">
+                <span data-i18n="ref.f.email">Email</span>
+                <input class="ask__input" name="email" type="email" inputmode="email" autocomplete="email" maxlength="200" required>
+                <em class="ask__error" data-error="email"></em>
+              </label>
+            </div>
+            <label class="ask__field">
+              <span data-i18n="ref.f.phone">WhatsApp (opcional)</span>
+              <input class="ask__input" name="phone" type="tel" inputmode="tel" autocomplete="tel" maxlength="40">
+            </label>
+            <label class="ask__field">
+              <span data-i18n="ref.f.msg">¿A quién me recomendarías? (opcional)</span>
+              <textarea class="ask__input" name="message" rows="3" maxlength="2000" placeholder="Clientes de mi agencia, comercios de mi zona, mis contactos en LinkedIn…" data-i18n-placeholder="ref.msg.ph"></textarea>
+            </label>
+            <label class="refer__hp" aria-hidden="true">Website <input name="website" type="text" tabindex="-1" autocomplete="off"></label>
+            <div class="refer__foot">
+              <span class="ask__hint" data-i18n-html="ref.note">Sin coste. Al pedir tu enlace aceptas las <a href="referral-terms.html">condiciones del programa</a>.</span>
+              <button type="submit" class="btn btn--primary">
+                <span data-i18n="ref.send">Quiero mi enlace</span>
+                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+              </button>
+            </div>
+            <p class="refer__status" role="status" aria-live="polite"></p>
+          </form>
+        </div>
+      </div>
+    </section>
+
     <!-- ============ CONTACTO ============ -->
     <section class="section" id="contacto">
       <div class="container">
@@ -534,6 +588,7 @@
           <a href="#fundador" data-i18n="nav.about">Sobre mí</a>
           <a href="#faq" data-i18n="nav.faq">FAQ</a>
           <a href="https://github.com/otredev" target="_blank" rel="noopener" data-i18n="footer.oss">Código abierto</a>
+          <a href="#referidos" data-i18n="footer.refer">Recomienda y gana</a>
         </div>
         <div>
           <h4 data-i18n="footer.contact">Contacto</h4>
@@ -547,6 +602,9 @@
         <p>© <span id="year">2026</span> OtreDev. <span data-i18n="footer.rights">Todos los derechos reservados.</span></p>
         <nav>
           <span data-i18n="footer.made">Creado por otrebeh con &lt;3</span>
+          <a href="privacy.html" data-i18n="legal.privacy.title">Política de privacidad</a>
+          <a href="terms.html" data-i18n="legal.terms.title">Condiciones de uso</a>
+          <a href="referral-terms.html" data-i18n="legal.referrals.title">Condiciones del programa de referidos</a>
           <a href="#inicio" data-i18n="footer.top">Volver arriba</a>
           <!--altlang--><a href="../index.html" hreflang="en" lang="en">English</a><!--/altlang-->
         </nav>

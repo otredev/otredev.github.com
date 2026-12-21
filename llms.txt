@@ -10,6 +10,7 @@ OtreDev is the freelance practice of Heberto Urribarri, a software developer and
 - [Portfolio (English)](https://otredev.pages.dev/portfolio): every project with its challenge, solution and stack
 - [Inicio (Español)](https://otredev.pages.dev/es/)
 - [Portafolio (Español)](https://otredev.pages.dev/es/portfolio)
+- [Privacy Policy](https://otredev.pages.dev/privacy) · [Terms of Use](https://otredev.pages.dev/terms) · [Referral Program Terms](https://otredev.pages.dev/referral-terms)
 
 ## Services
 
@@ -219,6 +220,16 @@ Yes. Every project includes an initial support period and, if you need it, a mai
 ### Do you work in English and Spanish?
 
 Yes. I'm based in Orlando, FL and work remotely with clients across the US and Latin America, in English or Spanish.
+
+## Referral program
+
+Know a business that needs a website, an app or an automation? Share your link and earn 10% of the first project they hire me for — the project they contact me about.
+
+- Commission: 10% of the referred client's first project (the project they first contact OtreDev about), excluding taxes, maintenance, subscriptions and later projects. One commission per client.
+- The client must contact OtreDev within 30 days of clicking the referral link. Commissions are paid only after the client pays.
+- Referrers follow visits, clients, commissions and payments on a private page.
+- Apply: https://otredev.pages.dev/#referidos
+- Full terms: https://otredev.pages.dev/referral-terms
 
 ## Contact
 

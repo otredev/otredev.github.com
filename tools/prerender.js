@@ -34,10 +34,13 @@ const ctx = vm.createContext({
 })
 vm.runInContext(read("i18n.js"), ctx)
 vm.runInContext(read("script.js"), ctx)
+vm.runInContext(read("tools/legal-content.js"), ctx)
 const run = (code) => vm.runInContext(code, ctx)
 const I18N = run("I18N")
 const PROJECTS = run("PROJECTS")
 const CONFIG = run("CONFIG")
+const LEGAL = run("LEGAL")
+const LEGAL_UPDATED = run("LEGAL_UPDATED")
 
 const LANGS = {
   en: { dir: "", base: "", locale: "en_US", name: "English" },
@@ -46,6 +49,10 @@ const LANGS = {
 const PAGES = {
   "index.html": { slug: "", title: "meta.title", desc: "meta.desc" },
   "portfolio.html": { slug: "portfolio", title: "meta.pfTitle", desc: "meta.pfDesc" },
+  // Páginas legales: se generan desde tools/legal-template.html con los textos de tools/legal-content.js
+  "privacy.html": { slug: "privacy", title: "legal.privacy.title", desc: "legal.privacy.desc", legal: "privacy" },
+  "terms.html": { slug: "terms", title: "legal.terms.title", desc: "legal.terms.desc", legal: "terms" },
+  "referral-terms.html": { slug: "referral-terms", title: "legal.referrals.title", desc: "legal.referrals.desc", legal: "referrals" },
 }
 const url = (l, page) => `${SITE}/${LANGS[l].dir}${PAGES[page].slug}`
 const abs = (src) => (/^https?:/.test(src) ? src : `${SITE}/${src}`)
@@ -157,6 +164,26 @@ function graphFor(l, page, html) {
         name: T(`faq.${n}.q`),
         acceptedAnswer: { "@type": "Answer", text: T(`faq.${n}.a`) },
       })),
+    })
+  } else if (PAGES[page].legal) {
+    const here = url(l, page)
+    graph.push({
+      "@type": "WebPage",
+      "@id": `${here}#webpage`,
+      url: here,
+      name: T(PAGES[page].title),
+      description: T(PAGES[page].desc),
+      inLanguage: l,
+      dateModified: LEGAL_UPDATED,
+      isPartOf: { "@id": website },
+      about: { "@id": org },
+    })
+    graph.push({
+      "@type": "BreadcrumbList",
+      itemListElement: [
+        { "@type": "ListItem", position: 1, name: "OtreDev", item: home },
+        { "@type": "ListItem", position: 2, name: T(PAGES[page].title), item: here },
+      ],
     })
   } else {
     const pf = url(l, page)
@@ -290,6 +317,14 @@ function build(page, source, l) {
   const L = LANGS[l]
   const other = l === "en" ? "es" : "en"
   let html = bake(source, l)
+  const legal = PAGES[page].legal
+  if (legal) {
+    const date = new Date(`${LEGAL_UPDATED}T12:00:00Z`).toLocaleDateString(l === "es" ? "es-ES" : "en-US", { year: "numeric", month: "long", day: "numeric", timeZone: "UTC" })
+    html = between(html, "legal", LEGAL[legal][l])
+    html = between(html, "legaldate", date)
+    html = html.replace(/<title\b([^>]*)>([^<]*)<\/title>/, (m, a, t) => `<title>${t} | OtreDev</title>`) // sin data-i18n: el JavaScript no la cambia
+    html = html.replace(new RegExp(`(<a [^>]*data-legal-link="${legal}")`), '$1 aria-current="page"')
+  }
   html = between(html, "projects", projectsFor(l, page))
   html = countsFor(html)
   html = between(html, "seo", headFor(l, page, source))
@@ -313,8 +348,13 @@ function build(page, source, l) {
 }
 
 const today = new Date().toISOString().slice(0, 10)
+const legalSource = (page) =>
+  read("tools/legal-template.html")
+    .replace(/LEGALKEY/g, `legal.${PAGES[page].legal}`)
+    .replace(/LEGALFILE/g, page)
+    .replace(/LEGALDATE/g, LEGAL_UPDATED)
 for (const page of Object.keys(PAGES)) {
-  const source = read(page)
+  const source = PAGES[page].legal ? legalSource(page) : read(page)
   write(page, build(page, source, "en"))
   write(`es/${page}`, build(page, source, "es"))
 }
@@ -368,6 +408,7 @@ write(
     `- [Portfolio (English)](${url("en", "portfolio.html")}): every project with its challenge, solution and stack`,
     `- [Inicio (Español)](${url("es", "index.html")})`,
     `- [Portafolio (Español)](${url("es", "portfolio.html")})`,
+    `- [Privacy Policy](${url("en", "privacy.html")}) · [Terms of Use](${url("en", "terms.html")}) · [Referral Program Terms](${url("en", "referral-terms.html")})`,
     "",
     "## Services",
     "",
@@ -395,6 +436,16 @@ write(
     "## FAQ",
     "",
     ...faq.flatMap((n) => [`### ${T(`faq.${n}.q`)}`, "", T(`faq.${n}.a`), ""]),
+    "## Referral program",
+    "",
+    T("ref.lead"),
+    "",
+    "- Commission: 10% of the referred client's first project (the project they first contact OtreDev about), excluding taxes, maintenance, subscriptions and later projects. One commission per client.",
+    "- The client must contact OtreDev within 30 days of clicking the referral link. Commissions are paid only after the client pays.",
+    "- Referrers follow visits, clients, commissions and payments on a private page.",
+    `- Apply: ${url("en", "index.html")}#referidos`,
+    `- Full terms: ${url("en", "referral-terms.html")}`,
+    "",
     "## Contact",
     "",
     `- WhatsApp: https://wa.me/${CONFIG.whatsapp} (+1 689 243 4927)`,

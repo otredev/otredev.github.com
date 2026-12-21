@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en" data-alt-es="es/LEGALFILE">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title data-i18n="LEGALKEY.title">Legal | OtreDev</title>
+  <meta name="description" data-i18n-content="LEGALKEY.desc" content="">
+  <meta name="theme-color" content="#121212">
+  <!-- Colores fijos: la página ya es oscura; que el navegador o el sistema no la recoloreen -->
+  <meta name="color-scheme" content="dark only">
+  <meta name="darkreader-lock">
+  <!--seo--><!--/seo-->
+
+  <link rel="icon" href="img/brand/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="img/brand/favicon-32.png" sizes="32x32" type="image/png">
+  <link rel="apple-touch-icon" href="img/brand/apple-touch-icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+  <header class="nav" id="nav">
+    <div class="container nav__inner">
+      <a href="index.html" class="brand" aria-label="OtreDev">
+        <span class="brand__mark" aria-hidden="true"></span>otredev
+      </a>
+      <nav class="nav__menu" id="navMenu" aria-label="Main">
+        <div class="dropdown" id="servicesMenu">
+          <button type="button" class="nav__link" aria-expanded="false" aria-controls="servicesPanel">
+            <span data-i18n="nav.services">Services</span>
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+          </button>
+          <div class="dropdown__panel" id="servicesPanel">
+            <a href="index.html#servicios" class="dropdown__item">
+              <strong><i></i><span data-i18n="prod.1.t">Websites</span></strong>
+              <span data-i18n="prod.1.short">Fast, bilingual sites that turn visitors into calls, bookings and quotes.</span>
+            </a>
+            <a href="index.html#servicios" class="dropdown__item">
+              <strong><i></i><span data-i18n="prod.2.t">Web &amp; mobile apps</span></strong>
+              <span data-i18n="prod.2.short">MVPs, dashboards, SaaS and mobile apps.</span>
+            </a>
+            <a href="index.html#servicios" class="dropdown__item">
+              <strong><i></i><span data-i18n="prod.3.t">Automation &amp; AI</span></strong>
+              <span data-i18n="prod.3.short">ETL, bots and AI agents that turn hours of work into minutes.</span>
+            </a>
+          </div>
+        </div>
+        <a href="portfolio.html" class="nav__link" data-i18n="nav.projects">Work</a>
+        <a href="index.html#proceso" class="nav__link" data-i18n="nav.process">Process</a>
+        <a href="index.html#fundador" class="nav__link" data-i18n="nav.about">About</a>
+        <a href="index.html#referidos" class="btn btn--ghost btn--sm nav__refer">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12v9H4v-9M2 7h20v5H2zM12 21V7M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7zM12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z"/></svg>
+          <span data-i18n="nav.refer">Refer &amp; earn</span>
+        </a>
+        <button type="button" class="btn btn--primary btn--sm nav__cta" data-ask>
+          <span data-i18n="nav.cta">Get in touch</span>
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+        </button>
+      </nav>
+      <div class="nav__right">
+        <div class="lang" role="group" aria-label="Language / Idioma">
+          <button type="button" class="lang__btn is-active" data-lang="en" aria-pressed="true">EN</button>
+          <button type="button" class="lang__btn" data-lang="es" aria-pressed="false">ES</button>
+        </div>
+        <button class="nav__toggle" id="navToggle" aria-label="Open menu" aria-expanded="false" aria-controls="navMenu">
+          <span></span><span></span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="page-hero legal-hero">
+      <div class="container">
+        <a href="index.html" class="back-link">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 18l-6-6 6-6"/></svg>
+          <span data-i18n="pf.back">Back to home</span>
+        </a>
+        <span class="label" data-i18n="legal.kicker">Legal</span>
+        <h1 class="h2" data-i18n="LEGALKEY.title">Legal</h1>
+        <p class="legal__date"><span data-i18n="legal.updated">Last updated:</span> <time datetime="LEGALDATE"><!--legaldate--><!--/legaldate--></time></p>
+      </div>
+    </section>
+    <section class="section legal-section">
+      <div class="container legal">
+        <nav class="legal__nav" aria-label="Legal">
+          <a href="privacy.html" data-legal-link="privacy" data-i18n="legal.privacy.title">Privacy Policy</a>
+          <a href="terms.html" data-legal-link="terms" data-i18n="legal.terms.title">Terms of Use</a>
+          <a href="referral-terms.html" data-legal-link="referrals" data-i18n="legal.referrals.title">Referral Program Terms</a>
+        </nav>
+        <article class="legal__body">
+          <!--legal--><!--/legal-->
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer footer--slim">
+    <div class="container">
+      <div class="footer__bottom">
+        <p>© <span id="year">2026</span> OtreDev. <span data-i18n="footer.rights">All rights reserved.</span></p>
+        <nav>
+          <a href="index.html" data-i18n="footer.home">Home</a>
+          <a href="index.html#contacto" data-i18n="footer.contact">Contact</a>
+          <a href="privacy.html" data-i18n="legal.privacy.title">Privacy Policy</a>
+          <a href="terms.html" data-i18n="legal.terms.title">Terms of Use</a>
+          <a href="referral-terms.html" data-i18n="legal.referrals.title">Referral Program Terms</a>
+          <!--altlang--><a href="es/LEGALFILE" hreflang="es" lang="es">Español</a><!--/altlang-->
+        </nav>
+      </div>
+    </div>
+  </footer>
+
+  <script src="i18n.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>

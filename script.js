@@ -13,6 +13,9 @@ const CONFIG = {
   linkedin: "https://www.linkedin.com/in/heberto-urribarri-2223601a8/",
   github: "https://github.com/otredev",
   defaultLang: "en", // idioma predeterminado: "en" o "es"
+  // Portal de Leads Scraping: recibe los formularios (contacto y referidos) y cuenta
+  // las visitas de cada enlace de referido. Vacío: todo va solo por WhatsApp.
+  portalUrl: "https://portal.softwarefactory-group.workers.dev",
 }
 
 /* ---------------------------------------------------------
@@ -723,6 +726,54 @@ function setupContactLinks() {
 }
 
 /* ---------------------------------------------------------
+   7a. Referidos: ?ref=CODIGO
+   Guarda el código 30 días desde el clic (plazo del programa; gana el último
+   enlace en el que se hizo clic), avisa al portal de
+   la visita (una vez al día por código) y lo quita de la dirección.
+   --------------------------------------------------------- */
+const REF_KEY = "otredev.ref"
+const REF_DAYS = 30 // el cliente debe escribir dentro de los 30 días siguientes al clic
+
+function portalPost(path, data) {
+  if (!CONFIG.portalUrl) return Promise.reject(new Error("no portal"))
+  // text/plain: petición simple, sin la consulta previa de CORS.
+  return fetch(CONFIG.portalUrl.replace(/\/+$/, "") + path, {
+    method: "POST",
+    headers: { "Content-Type": "text/plain;charset=UTF-8" },
+    body: JSON.stringify(data),
+    keepalive: true,
+  }).then((res) => res.json().catch(() => ({})).then((body) => {
+    if (!res.ok) throw Object.assign(new Error(body.error || "error"), { status: res.status })
+    return body
+  }))
+}
+
+function currentRef() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(REF_KEY) || "null")
+    if (saved && saved.code && Date.now() - saved.at < REF_DAYS * 864e5) return saved.code
+  } catch {}
+  return ""
+}
+
+function setupReferral() {
+  const url = new URL(location.href)
+  const raw = (url.searchParams.get("ref") || "").trim().toUpperCase()
+  if (!raw) return
+  url.searchParams.delete("ref")
+  history.replaceState(history.state, "", url.pathname + url.search + url.hash)
+  if (!/^[A-Z0-9]{4,16}$/.test(raw)) return
+  const today = new Date().toISOString().slice(0, 10)
+  let seen = ""
+  try {
+    localStorage.setItem(REF_KEY, JSON.stringify({ code: raw, at: Date.now() }))
+    seen = localStorage.getItem(REF_KEY + ".visit") || ""
+    if (seen !== raw + "|" + today) localStorage.setItem(REF_KEY + ".visit", raw + "|" + today)
+  } catch {}
+  if (seen !== raw + "|" + today) portalPost("/w/visit", { ref: raw }).catch(() => {})
+}
+
+/* ---------------------------------------------------------
    7b. Formulario de contacto (un solo modal)
    Nombre, email, qué necesita y mensaje en una sola pantalla.
    Al enviar abre WhatsApp con el mensaje listo.
@@ -848,7 +899,7 @@ function renderAsk(focus) {
         <em class="ask__error" data-error="msg">${err("msg")}</em>
       </label>
       <footer class="ask__foot">
-        <span class="ask__hint">${t("ask.review.s")}</span>
+        <span class="ask__hint">${t("ask.review.s")}<br><small class="ask__legal">${t("ask.legal")}</small></span>
         <button type="submit" class="btn btn--primary">${t("ask.send")} ${ARROW}</button>
       </footer>
     </form>`
@@ -878,8 +929,20 @@ function sendAsk() {
     "",
     `*${t("wa.msg")}:*`,
     d.msg.trim(),
-  ].join("\n")
-  window.open(waLink(text), "_blank", "noopener")
+  ]
+  const ref = currentRef()
+  if (ref) text.push("", `*${t("wa.ref")}:* ${ref}`)
+  // Copia al CRM (Leads Scraping) por el portal; WhatsApp se abre igual aunque falle.
+  portalPost("/w/lead", {
+    name: d.name.trim(),
+    email: d.email.trim(),
+    service: t("ask.opt." + d.service),
+    message: d.msg.trim(),
+    ref,
+    page: location.pathname,
+    lang,
+  }).catch(() => {})
+  window.open(waLink(text.join("\n")), "_blank", "noopener")
   ask.done = true
   renderAsk()
 }
@@ -922,6 +985,59 @@ function setupAsk() {
     openAsk(trigger.dataset.ask)
   })
   if (location.hash === "#contacto" && !$("#contacto")) openAsk()
+}
+
+/* ---------------------------------------------------------
+   7b-2. Programa de referidos: solicitud para tener un enlace.
+   Va al CRM por el portal; si no hay portal o falla, se ofrece WhatsApp.
+   --------------------------------------------------------- */
+function setupReferForm() {
+  const form = $("#referForm")
+  if (!form) return
+  const status = $(".refer__status", form)
+  const field = (n) => form.elements[n]
+  const showError = (n, key) => {
+    const f = field(n)
+    if (f) f.classList.toggle("has-error", Boolean(key))
+    const em = $(`[data-error="${n}"]`, form)
+    if (em) em.textContent = key ? t(key) : ""
+  }
+  form.addEventListener("input", (e) => {
+    if (e.target.name) showError(e.target.name, "")
+  })
+  form.addEventListener("submit", async (e) => {
+    e.preventDefault()
+    const data = {
+      name: field("name").value.trim(),
+      email: field("email").value.trim(),
+      phone: field("phone").value.trim(),
+      message: field("message").value.trim(),
+      website: field("website").value,
+      lang,
+    }
+    let bad = false
+    if (data.name.length < 2) { showError("name", "ask.err.required"); bad = true }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(data.email)) { showError("email", "ask.err.email"); bad = true }
+    if (bad) return ($(".has-error", form) || form).focus()
+    const btn = $("button[type=submit]", form)
+    btn.disabled = true
+    status.textContent = t("ref.sending")
+    try {
+      await portalPost("/w/apply", data)
+      form.innerHTML = `<div class="ask__done refer__done">
+        <span class="ask__ok" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg></span>
+        <h3 class="ask__title">${t("ref.done.t")}</h3>
+        <p class="ask__sub">${t("ref.done.p")}</p>
+      </div>`
+      const done = $(".refer__done", form)
+      done.tabIndex = -1
+      done.focus()
+    } catch (err) {
+      btn.disabled = false
+      const text = [t("ref.wa.hello"), "", `*${t("wa.name")}:* ${data.name}`, `*${t("wa.email")}:* ${data.email}`, data.phone && `*WhatsApp:* ${data.phone}`, data.message && `\n${data.message}`].filter(Boolean).join("\n")
+      status.innerHTML = `${escapeHtml(err.status === 429 ? t("ref.err.limit") : t("ref.err"))} <a href="${waLink(text)}" target="_blank" rel="noopener">${t("ref.err.wa")}</a>`
+    }
+  })
 }
 
 /* ---------------------------------------------------------
@@ -2139,9 +2255,11 @@ function observeReveal(root = document) {
    9. Inicio
    --------------------------------------------------------- */
 document.addEventListener("DOMContentLoaded", () => {
+  setupReferral()
   setupFilters()
   setupContactLinks()
   setupAsk()
+  setupReferForm()
   setupNav()
   applyLang(loadLang()) // también dibuja los proyectos
   setupModal()
