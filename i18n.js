@@ -8,7 +8,7 @@ const I18N = {
     "meta.desc": "OtreDev: freelance software developer in Orlando, FL building websites, web and mobile apps and AI automations for small businesses in the US and Latin America.",
     "meta.pfTitle": "Portfolio | Websites, Apps and Automation Projects | OtreDev",
     "meta.pfDesc": "Websites, web apps, tools and games built by OtreDev for clients in Orlando, FL and Latin America, with the challenge, solution and tech stack of each project.",
-    "founder.alt": "Heberto Urribarri, founder of OtreDev",
+    "founder.alt": "Heberto Urribarri, freelance developer behind OtreDev",
 
     "nav.services": "Services",
     "nav.process": "Process",
@@ -100,8 +100,8 @@ const I18N = {
     "why.4.p": "You talk to the person building your project. No middlemen, no lost messages.",
 
     "founder.kicker": "Behind OtreDev",
-    "founder.badge": "Founder",
-    "founder.role": "Founder · Computer Engineer",
+    "founder.badge": "Freelance developer",
+    "founder.role": "Freelance developer · Computer engineer",
     "founder.p1": "I'm a computer engineer with 6+ years building web, desktop and automation software for companies in the United States, Colombia and Venezuela — in‑house and as a freelancer.",
     "founder.p2": "OtreDev is how I bring that experience to small businesses. You work directly with me, from the first call to launch day — no middlemen, no lost messages.",
     "founder.tag1": "Full‑stack",
@@ -147,7 +147,7 @@ const I18N = {
     "wa.msg": "Message",
 
     "footer.desc": "Freelance software developer in Orlando, FL. Websites, apps and automations for businesses in the US and Latin America.",
-    "footer.company": "Company",
+    "footer.company": "OtreDev",
     "footer.services": "Services",
     "footer.contact": "Contact",
     "footer.portfolio": "Portfolio",
@@ -242,12 +242,12 @@ const I18N = {
     "meta.desc": "OtreDev: desarrollador de software freelance en Orlando, FL. Sitios web, apps web y móviles y automatizaciones con IA para pymes en EE. UU. y Latinoamérica.",
     "meta.pfTitle": "Portafolio | Sitios web, apps y automatizaciones | OtreDev",
     "meta.pfDesc": "Sitios web, apps, herramientas y juegos creados por OtreDev para clientes en Orlando, FL y Latinoamérica, con el reto, la solución y la tecnología de cada proyecto.",
-    "founder.alt": "Heberto Urribarri, fundador de OtreDev",
+    "founder.alt": "Heberto Urribarri, desarrollador freelance detrás de OtreDev",
 
     "nav.services": "Servicios",
     "nav.process": "Proceso",
     "nav.projects": "Trabajo",
-    "nav.about": "Nosotros",
+    "nav.about": "Sobre mí",
     "nav.faq": "FAQ",
     "nav.cta": "Contáctanos",
     "nav.open": "Abrir menú",
@@ -334,8 +334,8 @@ const I18N = {
     "why.4.p": "Hablas con quien construye tu proyecto. Sin intermediarios ni teléfono roto.",
 
     "founder.kicker": "Detrás de OtreDev",
-    "founder.badge": "Fundador",
-    "founder.role": "Fundador · Ingeniero de Computación",
+    "founder.badge": "Desarrollador freelance",
+    "founder.role": "Desarrollador freelance · Ingeniero de computación",
     "founder.p1": "Soy ingeniero de computación con más de 6 años creando software web, de escritorio y de automatización para empresas en Estados Unidos, Colombia y Venezuela, tanto en plantilla como freelance.",
     "founder.p2": "OtreDev es mi forma de llevar esa experiencia a los pequeños negocios. Trabajas directamente conmigo, desde la primera llamada hasta el lanzamiento: sin intermediarios ni teléfono roto.",
     "founder.tag1": "Full‑stack",
@@ -381,7 +381,7 @@ const I18N = {
     "wa.msg": "Mensaje",
 
     "footer.desc": "Desarrollador de software freelance en Orlando, FL. Sitios web, apps y automatizaciones para negocios en EE. UU. y Latinoamérica.",
-    "footer.company": "Empresa",
+    "footer.company": "OtreDev",
     "footer.services": "Servicios",
     "footer.contact": "Contacto",
     "footer.portfolio": "Portafolio",
