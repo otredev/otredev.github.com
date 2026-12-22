@@ -150,6 +150,7 @@ const I18N = {
     "ref.err.limit": "Too many attempts, try again later.",
     "ref.err.wa": "Send it by WhatsApp",
     "ref.wa.hello": "Hi Heberto, I'd like to join your referral program.",
+    "ref.wa.opened": "Your request opened in WhatsApp — hit send and I'll get back to you.",
     "wa.ref": "Referred by",
     "footer.refer": "Refer & earn",
     "footer.legal": "Legal",
@@ -261,6 +262,8 @@ const I18N = {
     "ask.err.email": "Please enter a valid email.",
     "ask.err.choice": "Choose an option to continue.",
     "ask.done.q": "Message received",
+    "ask.done.wa.q": "Almost there",
+    "ask.done.wa.s": "Your message just opened in WhatsApp — hit send and I'll reply within 24 hours.",
     "ask.done.s": "Thanks for writing. I'll review your project and reply to your email within 24 hours.",
     "ask.finish": "Close",
 
@@ -427,6 +430,7 @@ const I18N = {
     "ref.err.limit": "Demasiados intentos, prueba más tarde.",
     "ref.err.wa": "Envíala por WhatsApp",
     "ref.wa.hello": "Hola Heberto, quiero unirme a tu programa de referidos.",
+    "ref.wa.opened": "Tu solicitud se abrió en WhatsApp: pulsa enviar y te respondo.",
     "wa.ref": "Referido por",
     "footer.refer": "Recomienda y gana",
     "footer.legal": "Legal",
@@ -538,6 +542,8 @@ const I18N = {
     "ask.err.email": "Escribe un email válido.",
     "ask.err.choice": "Elige una opción para continuar.",
     "ask.done.q": "Mensaje recibido",
+    "ask.done.wa.q": "Casi listo",
+    "ask.done.wa.s": "Tu mensaje se abrió en WhatsApp: pulsa enviar y te respondo en menos de 24 horas.",
     "ask.done.s": "Gracias por escribir. Reviso tu proyecto y te respondo a tu email en menos de 24 horas.",
     "ask.finish": "Cerrar",
 

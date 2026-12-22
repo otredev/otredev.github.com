@@ -737,12 +737,16 @@ const REF_DAYS = 30 // el cliente debe escribir dentro de los 30 días siguiente
 function portalPost(path, data) {
   if (!CONFIG.portalUrl) return Promise.reject(new Error("no portal"))
   // text/plain: petición simple, sin la consulta previa de CORS.
+  // Si el portal no responde en unos segundos, se da por caído (y se usa WhatsApp).
+  const ctrl = typeof AbortController !== "undefined" ? new AbortController() : null
+  const timer = ctrl ? setTimeout(() => ctrl.abort(), 4500) : null
   return fetch(CONFIG.portalUrl.replace(/\/+$/, "") + path, {
     method: "POST",
     headers: { "Content-Type": "text/plain;charset=UTF-8" },
     body: JSON.stringify(data),
     keepalive: true,
-  }).then((res) => res.json().catch(() => ({})).then((body) => {
+    ...(ctrl ? { signal: ctrl.signal } : {}),
+  }).finally(() => timer && clearTimeout(timer)).then((res) => res.json().catch(() => ({})).then((body) => {
     if (!res.ok) throw Object.assign(new Error(body.error || "error"), { status: res.status })
     return body
   }))
@@ -769,7 +773,8 @@ function saveRef(code) {
  * Si se llegó con ?ref=CODIGO: lo quita de la dirección y pregunta al portal si existe
  * (de paso cuenta la visita; el portal la cuenta una vez por persona y día). Solo si el
  * portal lo confirma se guarda y se devuelve, para abrir el contacto con el código puesto.
- * Un código que no existe (o sin conexión con el portal) no se guarda.
+ * Un código que el portal dice que no existe no se guarda. Si no se puede comprobar
+ * (portal caído o sin conexión), se guarda igual para no perder al referido.
  */
 function setupReferral() {
   const url = new URL(location.href)
@@ -783,7 +788,20 @@ function setupReferral() {
       saveRef(raw)
       return raw
     })
-    .catch(() => "")
+    .catch((err) => {
+      // El portal dice que no existe: no se guarda.
+      if (err && err.status === 404) return ""
+      // Sin conexión con el portal: se guarda igual para que viaje en el mensaje de WhatsApp.
+      saveRef(raw)
+      return raw
+    })
+}
+
+/** Abre una pestaña nueva; devuelve null si el navegador la bloqueó. */
+function openExternal(url) {
+  const win = window.open(url, "_blank")
+  if (win) win.opener = null
+  return win
 }
 
 function clearRef() {
@@ -885,8 +903,8 @@ function renderAsk(focus) {
       ${close}
       <div class="ask__done">
         <span class="ask__ok" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg></span>
-        <h2 class="ask__title" id="askTitle">${t("ask.done.q")}</h2>
-        <p class="ask__sub">${t("ask.done.s")}</p>
+        <h2 class="ask__title" id="askTitle">${t(ask.done === "wa" ? "ask.done.wa.q" : "ask.done.q")}</h2>
+        <p class="ask__sub">${t(ask.done === "wa" ? "ask.done.wa.s" : "ask.done.s")}</p>
         <button type="button" class="btn btn--primary" data-ask-close>${t("ask.finish")}</button>
       </div>`
     if (focus !== false) requestAnimationFrame(() => $(".ask__done .btn", el).focus())
@@ -1002,7 +1020,7 @@ function sendAsk() {
     .catch((err) => {
       if (btn) btn.disabled = false
       if (!status) return
-      // Si el envío falla, se ofrece WhatsApp con el mismo mensaje como alternativa.
+      // Si el envío falla (portal caído, sin conexión o cualquier error), se usa WhatsApp.
       const text = [
         t("wa.hello"),
         "",
@@ -1014,7 +1032,15 @@ function sendAsk() {
         payload.message,
         ...(ref ? ["", `*${t("wa.ref")}:* ${ref}`] : []),
       ].join("\n")
-      status.innerHTML = `${escapeHtml(err && err.status === 429 ? t("ref.err.limit") : t("ask.err.send"))} <a href="${waLink(text)}" target="_blank" rel="noopener">${t("ask.err.wa")}</a>`
+      // Como antes: se abre WhatsApp con el mensaje listo. Si el navegador bloquea la
+      // ventana, queda el enlace para abrirlo a mano.
+      const win = openExternal(waLink(text))
+      if (win) {
+        ask.done = "wa"
+        if (ask.open) renderAsk()
+        return
+      }
+      status.innerHTML = `${escapeHtml(t("ask.err.send"))} <a href="${waLink(text)}" target="_blank" rel="noopener">${t("ask.err.wa")}</a>`
     })
 }
 
@@ -1107,7 +1133,13 @@ function setupReferForm() {
     } catch (err) {
       btn.disabled = false
       const text = [t("ref.wa.hello"), "", `*${t("wa.name")}:* ${data.name}`, `*${t("wa.email")}:* ${data.email}`, data.phone && `*WhatsApp:* ${data.phone}`, data.message && `\n${data.message}`].filter(Boolean).join("\n")
-      status.innerHTML = `${escapeHtml(err.status === 429 ? t("ref.err.limit") : t("ref.err"))} <a href="${waLink(text)}" target="_blank" rel="noopener">${t("ref.err.wa")}</a>`
+      // Como antes: se abre WhatsApp con la solicitud; si el navegador lo bloquea, queda el enlace.
+      const win = openExternal(waLink(text))
+      if (win) {
+        status.textContent = t("ref.wa.opened")
+        return
+      }
+      status.innerHTML = `${escapeHtml(t("ref.err"))} <a href="${waLink(text)}" target="_blank" rel="noopener">${t("ref.err.wa")}</a>`
     }
   })
 }
