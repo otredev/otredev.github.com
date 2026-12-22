@@ -765,23 +765,38 @@ function saveRef(code) {
   } catch {}
 }
 
-/** Devuelve el código si se llegó con ?ref=CODIGO (para abrir el contacto al cargar). */
+/**
+ * Si se llegó con ?ref=CODIGO: lo quita de la dirección y pregunta al portal si existe
+ * (de paso cuenta la visita; el portal la cuenta una vez por persona y día). Solo si el
+ * portal lo confirma se guarda y se devuelve, para abrir el contacto con el código puesto.
+ * Un código que no existe (o sin conexión con el portal) no se guarda.
+ */
 function setupReferral() {
   const url = new URL(location.href)
   const raw = (url.searchParams.get("ref") || "").trim().toUpperCase()
-  if (!raw) return ""
+  if (!raw) return Promise.resolve("")
   url.searchParams.delete("ref")
   history.replaceState(history.state, "", url.pathname + url.search + url.hash)
-  if (!REF_RE.test(raw)) return ""
-  const today = new Date().toISOString().slice(0, 10)
-  let seen = ""
-  saveRef(raw)
+  if (!REF_RE.test(raw)) return Promise.resolve("")
+  return portalPost("/w/visit", { ref: raw })
+    .then(() => {
+      saveRef(raw)
+      return raw
+    })
+    .catch(() => "")
+}
+
+function clearRef() {
   try {
-    seen = localStorage.getItem(REF_KEY + ".visit") || ""
-    if (seen !== raw + "|" + today) localStorage.setItem(REF_KEY + ".visit", raw + "|" + today)
+    localStorage.removeItem(REF_KEY)
   } catch {}
-  if (seen !== raw + "|" + today) portalPost("/w/visit", { ref: raw }).catch(() => {})
-  return raw
+}
+
+/** ¿Existe este código? true / false; null si no se pudo comprobar. */
+function checkRef(code) {
+  return portalPost("/w/ref", { ref: code })
+    .then(() => true)
+    .catch((err) => (err && err.status === 404 ? false : null))
 }
 
 /* ---------------------------------------------------------
@@ -830,6 +845,7 @@ function buildAsk() {
     const f = e.target.closest("[data-field]")
     if (!f) return
     ask.data[f.dataset.field] = f.value
+    if (f.dataset.field === "ref") ask.refChecked = false
     delete ask.errors[f.dataset.field]
     f.classList.remove("has-error")
     const err = $(`[data-error="${f.dataset.field}"]`, el)
@@ -913,12 +929,13 @@ function renderAsk(focus) {
       <label class="ask__field ask__field--ref">
         <span>${t("ask.f.ref")}</span>
         <input class="ask__input${err("ref") ? " has-error" : ""}" data-field="ref" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="16" placeholder="${t("ask.ref.ph")}" value="${escapeHtml(d.ref || "")}">
-        <em class="ask__error" data-error="ref">${err("ref") || (d.ref ? t("ask.ref.ok") : "")}</em>
+        <em class="ask__error" data-error="ref">${err("ref") || (d.ref && d.ref.trim().toUpperCase() === currentRef() ? t("ask.ref.ok") : "")}</em>
       </label>
       <footer class="ask__foot">
         <span class="ask__hint">${t("ask.review.s")}<br><small class="ask__legal">${t("ask.legal")}</small></span>
         <button type="submit" class="btn btn--primary">${t("ask.send")} ${ARROW}</button>
       </footer>
+      <p class="ask__status" role="status" aria-live="polite"></p>
     </form>`
   if (focus !== false) requestAnimationFrame(() => $(".ask__input", el).focus())
 }
@@ -939,22 +956,28 @@ function sendAsk() {
     if (first) first.focus()
     return
   }
-  const text = [
-    t("wa.hello"),
-    "",
-    `*${t("wa.name")}:* ${d.name.trim()}`,
-    `*${t("wa.email")}:* ${d.email.trim()}`,
-    `*${t("wa.subject")}:* ${t("ask.opt." + d.service)}`,
-    "",
-    `*${t("wa.msg")}:*`,
-    d.msg.trim(),
-  ]
-  // El código del campo manda (el cliente puede escribirlo o corregirlo); se guarda para la próxima vez.
+  // Un código escrito a mano se comprueba antes de enviar: si no existe, se avisa.
+  if (refCode && refCode !== currentRef() && !ask.refChecked) {
+    const btn = $("#ask button[type=submit]")
+    if (btn) btn.disabled = true
+    checkRef(refCode).then((valid) => {
+      if (btn) btn.disabled = false
+      if (valid === false) {
+        ask.errors = { ref: "ask.err.refinvalid" }
+        renderAsk(false)
+        const f = $("#ask [data-field=ref]")
+        if (f) f.focus()
+        return
+      }
+      if (valid) saveRef(refCode) // se guarda para la próxima vez
+      ask.refChecked = true
+      sendAsk()
+    })
+    return
+  }
+  ask.refChecked = false
   const ref = refCode
-  if (ref && ref !== currentRef()) saveRef(ref)
-  if (ref) text.push("", `*${t("wa.ref")}:* ${ref}`)
-  // Copia al CRM (Leads Scraping) por el portal; WhatsApp se abre igual aunque falle.
-  portalPost("/w/lead", {
+  const payload = {
     name: d.name.trim(),
     email: d.email.trim(),
     service: t("ask.opt." + d.service),
@@ -962,10 +985,37 @@ function sendAsk() {
     ref,
     page: location.pathname,
     lang,
-  }).catch(() => {})
-  window.open(waLink(text.join("\n")), "_blank", "noopener")
-  ask.done = true
-  renderAsk()
+  }
+  // Va directo al CRM (Leads Scraping) a través del portal.
+  const btn = $("#ask button[type=submit]")
+  const status = $("#ask .ask__status")
+  if (btn) btn.disabled = true
+  if (status) status.textContent = t("ask.sending")
+  portalPost("/w/lead", payload)
+    .then(() => {
+      // El código ya quedó registrado con este contacto: se borra del navegador.
+      clearRef()
+      ask.data.ref = ""
+      ask.done = true
+      if (ask.open) renderAsk()
+    })
+    .catch((err) => {
+      if (btn) btn.disabled = false
+      if (!status) return
+      // Si el envío falla, se ofrece WhatsApp con el mismo mensaje como alternativa.
+      const text = [
+        t("wa.hello"),
+        "",
+        `*${t("wa.name")}:* ${payload.name}`,
+        `*${t("wa.email")}:* ${payload.email}`,
+        `*${t("wa.subject")}:* ${payload.service}`,
+        "",
+        `*${t("wa.msg")}:*`,
+        payload.message,
+        ...(ref ? ["", `*${t("wa.ref")}:* ${ref}`] : []),
+      ].join("\n")
+      status.innerHTML = `${escapeHtml(err && err.status === 429 ? t("ref.err.limit") : t("ask.err.send"))} <a href="${waLink(text)}" target="_blank" rel="noopener">${t("ask.err.wa")}</a>`
+    })
 }
 
 function openAsk(service) {
@@ -2294,6 +2344,8 @@ document.addEventListener("DOMContentLoaded", () => {
   observeReveal()
   const y = $("#year")
   if (y) y.textContent = new Date().getFullYear()
-  // Llegó con un enlace de referido: abre el contacto con su código ya puesto.
-  if (arrivedWithRef) setTimeout(() => openAsk(), 600)
+  // Llegó con un enlace de referido válido: abre el contacto con su código ya puesto.
+  arrivedWithRef.then((code) => {
+    if (code) setTimeout(() => openAsk(), 400)
+  })
 })

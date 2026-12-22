@@ -426,6 +426,9 @@ h1, h2, h3, h4 { font-weight: 400; color: var(--text); }
 .refer__terms { justify-self: start; margin-top: 4px; }
 .ask__hint a, .refer__foot a { color: var(--text-2); text-decoration: underline; text-underline-offset: 3px; }
 .ask__legal { font-size: 0.75rem; color: var(--text-3); }
+.ask__status { font-size: 0.875rem; color: var(--text-2); }
+.ask__status:empty { display: none; }
+.ask__status a { color: var(--periwinkle); text-decoration: underline; text-underline-offset: 3px; }
 .ask__field--ref { max-width: 320px; }
 .ask__field--ref .ask__input { font-size: 1rem; text-transform: uppercase; letter-spacing: 0.06em; }
 .ask__field--ref .ask__input::placeholder { text-transform: none; letter-spacing: 0; }

@@ -17,7 +17,7 @@ const LEGAL = {
 <h2>1. What we collect</h2>
 <h3>Information you send us</h3>
 <ul>
-  <li><strong>Contact form:</strong> your name, email, the kind of project you need and your message, plus the page you wrote from, the language of the Site and, if you arrived through a referral link, the referral code. When you send it, your WhatsApp also opens with the same message.</li>
+  <li><strong>Contact form:</strong> your name, email, the kind of project you need and your message, plus the page you wrote from, the language of the Site and, if you arrived through a referral link, the referral code.</li>
   <li><strong>Referral program application:</strong> your name, email, WhatsApp number (optional) and your message.</li>
   <li><strong>Conversations:</strong> anything you send us by WhatsApp, email or LinkedIn.</li>
 </ul>
@@ -71,7 +71,7 @@ const LEGAL = {
 <h2>1. Qué datos recogemos</h2>
 <h3>Datos que nos envías</h3>
 <ul>
-  <li><strong>Formulario de contacto:</strong> tu nombre, email, el tipo de proyecto que necesitas y tu mensaje, además de la página desde la que escribes, el idioma del Sitio y, si llegaste con un enlace de referido, su código. Al enviarlo se abre también tu WhatsApp con el mismo mensaje.</li>
+  <li><strong>Formulario de contacto:</strong> tu nombre, email, el tipo de proyecto que necesitas y tu mensaje, además de la página desde la que escribes, el idioma del Sitio y, si llegaste con un enlace de referido, su código.</li>
   <li><strong>Solicitud del programa de referidos:</strong> tu nombre, email, WhatsApp (opcional) y tu mensaje.</li>
   <li><strong>Conversaciones:</strong> lo que nos envíes por WhatsApp, email o LinkedIn.</li>
 </ul>
