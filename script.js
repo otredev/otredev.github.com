@@ -2259,6 +2259,15 @@ function setupNav() {
   )
 
   $$(".lang__btn").forEach((b) => b.addEventListener("click", () => switchLang(b.dataset.lang)))
+  // Enlaces a la otra versión (p. ej. "Español" en el footer): guardan el idioma elegido,
+  // para que al llegar no nos devuelva al idioma recordado.
+  document.addEventListener("click", (e) => {
+    const a = e.target.closest("a[hreflang]")
+    if (!a || !I18N[a.hreflang]) return
+    try {
+      localStorage.setItem(LANG_KEY, a.hreflang)
+    } catch (err) {}
+  })
 
   // Menú desplegable de servicios: hover en escritorio, clic en todos
   const dd = $("#servicesMenu")
