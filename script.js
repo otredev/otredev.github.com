@@ -756,21 +756,32 @@ function currentRef() {
   return ""
 }
 
+const REF_RE = /^[A-Z0-9]{4,16}$/
+
+/** Guarda el código (y reinicia el plazo de 30 días). */
+function saveRef(code) {
+  try {
+    localStorage.setItem(REF_KEY, JSON.stringify({ code, at: Date.now() }))
+  } catch {}
+}
+
+/** Devuelve el código si se llegó con ?ref=CODIGO (para abrir el contacto al cargar). */
 function setupReferral() {
   const url = new URL(location.href)
   const raw = (url.searchParams.get("ref") || "").trim().toUpperCase()
-  if (!raw) return
+  if (!raw) return ""
   url.searchParams.delete("ref")
   history.replaceState(history.state, "", url.pathname + url.search + url.hash)
-  if (!/^[A-Z0-9]{4,16}$/.test(raw)) return
+  if (!REF_RE.test(raw)) return ""
   const today = new Date().toISOString().slice(0, 10)
   let seen = ""
+  saveRef(raw)
   try {
-    localStorage.setItem(REF_KEY, JSON.stringify({ code: raw, at: Date.now() }))
     seen = localStorage.getItem(REF_KEY + ".visit") || ""
     if (seen !== raw + "|" + today) localStorage.setItem(REF_KEY + ".visit", raw + "|" + today)
   } catch {}
   if (seen !== raw + "|" + today) portalPost("/w/visit", { ref: raw }).catch(() => {})
+  return raw
 }
 
 /* ---------------------------------------------------------
@@ -779,7 +790,8 @@ function setupReferral() {
    Al enviar abre WhatsApp con el mensaje listo.
    --------------------------------------------------------- */
 const ASK_SERVICES = ["web", "app", "ai", "other"]
-const ask = { open: false, done: false, data: { name: "", email: "", service: "", msg: "" }, errors: {}, lastFocus: null }
+const emptyAsk = () => ({ name: "", email: "", service: "", msg: "", ref: currentRef() })
+const ask = { open: false, done: false, data: { name: "", email: "", service: "", msg: "", ref: "" }, errors: {}, lastFocus: null }
 
 function escapeHtml(str) {
   return String(str).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c])
@@ -898,6 +910,11 @@ function renderAsk(focus) {
         <textarea class="ask__input${err("msg") ? " has-error" : ""}" data-field="msg" rows="4" placeholder="${t("ask.msg.ph")}">${escapeHtml(d.msg)}</textarea>
         <em class="ask__error" data-error="msg">${err("msg")}</em>
       </label>
+      <label class="ask__field ask__field--ref">
+        <span>${t("ask.f.ref")}</span>
+        <input class="ask__input${err("ref") ? " has-error" : ""}" data-field="ref" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="16" placeholder="${t("ask.ref.ph")}" value="${escapeHtml(d.ref || "")}">
+        <em class="ask__error" data-error="ref">${err("ref") || (d.ref ? t("ask.ref.ok") : "")}</em>
+      </label>
       <footer class="ask__foot">
         <span class="ask__hint">${t("ask.review.s")}<br><small class="ask__legal">${t("ask.legal")}</small></span>
         <button type="submit" class="btn btn--primary">${t("ask.send")} ${ARROW}</button>
@@ -913,6 +930,8 @@ function sendAsk() {
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(d.email.trim())) e.email = "ask.err.email"
   if (!d.service) e.service = "ask.err.choice"
   if (!d.msg.trim()) e.msg = "ask.err.required"
+  const refCode = (d.ref || "").trim().toUpperCase()
+  if (refCode && !REF_RE.test(refCode)) e.ref = "ask.err.ref"
   ask.errors = e
   if (Object.keys(e).length) {
     renderAsk(false)
@@ -930,7 +949,9 @@ function sendAsk() {
     `*${t("wa.msg")}:*`,
     d.msg.trim(),
   ]
-  const ref = currentRef()
+  // El código del campo manda (el cliente puede escribirlo o corregirlo); se guarda para la próxima vez.
+  const ref = refCode
+  if (ref && ref !== currentRef()) saveRef(ref)
   if (ref) text.push("", `*${t("wa.ref")}:* ${ref}`)
   // Copia al CRM (Leads Scraping) por el portal; WhatsApp se abre igual aunque falle.
   portalPost("/w/lead", {
@@ -954,8 +975,9 @@ function openAsk(service) {
   ask.lastFocus = document.activeElement
   if (ask.done) {
     ask.done = false
-    ask.data = { name: "", email: "", service: "", msg: "" }
+    ask.data = emptyAsk()
   }
+  if (!ask.data.ref) ask.data.ref = currentRef()
   ask.errors = {}
   if (service && ASK_SERVICES.includes(service)) ask.data.service = service
   ask.open = true
@@ -2255,7 +2277,7 @@ function observeReveal(root = document) {
    9. Inicio
    --------------------------------------------------------- */
 document.addEventListener("DOMContentLoaded", () => {
-  setupReferral()
+  const arrivedWithRef = setupReferral()
   setupFilters()
   setupContactLinks()
   setupAsk()
@@ -2272,4 +2294,6 @@ document.addEventListener("DOMContentLoaded", () => {
   observeReveal()
   const y = $("#year")
   if (y) y.textContent = new Date().getFullYear()
+  // Llegó con un enlace de referido: abre el contacto con su código ya puesto.
+  if (arrivedWithRef) setTimeout(() => openAsk(), 600)
 })
