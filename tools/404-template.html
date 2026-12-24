@@ -19,10 +19,7 @@
   <link rel="stylesheet" href="/styles.css">
 </head>
 <body class="lost">
-  <div class="lost__sky" aria-hidden="true">
-    <div class="lost__hole"></div>
-    <canvas class="lost__fx"></canvas>
-  </div>
+  <canvas class="lost__fx" aria-hidden="true"></canvas>
 
   <header class="lost__head container">
     <a href="HOMEURL" class="brand"><span class="brand__mark" aria-hidden="true"></span>otredev</a>
@@ -31,8 +28,10 @@
 
   <main class="lost__main container">
     <h1 class="lost__title">
-      <span class="lost__code" data-pull>404</span>
-      <span class="lost__msg" data-pull data-i18n="nf.title">Page not found</span>
+      <!-- El agujero negro es el 0: 404.js lo dibuja sobre .lost__hole -->
+      <span class="lost__code" aria-hidden="true"><span data-four>4</span><span class="lost__zero"><i class="lost__hole"></i></span><span data-four>4</span></span>
+      <span class="lost__sr">404</span>
+      <span class="lost__msg" data-i18n="nf.title">Page not found</span>
     </h1>
     <p class="lost__text" data-i18n="nf.text">This page crossed the event horizon. Nothing comes back from there, but you can.</p>
     <a href="HOMEURL" class="btn btn--primary">

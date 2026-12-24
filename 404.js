@@ -1,9 +1,11 @@
 /* =========================================================
    OtreDev — página 404
-   Un shader dibuja el agujero negro (img/media/black-hole.jpg) y la
-   "sombra" iridiscente de las letras, que se deshace en humo y cae hacia
-   él en espiral, sobre las estrellas del hero. Las letras son texto normal del HTML: aquí solo se pinta su resplandor.
-   Sin WebGL 2 se ve la imagen fija; con movimiento reducido, un solo cuadro.
+   El agujero negro (img/media/black-hole.jpg) es el "0" del 404. Un
+   shader dibuja el disco girando y los dos 4 doblados por su gravedad;
+   de los 4 se desprende polvo de luz que orbita y se une al disco, sobre
+   las estrellas del hero. El HTML decide tamaños y posiciones.
+   Sin WebGL 2 quedan los 4 normales y la imagen fija; con movimiento
+   reducido, un solo cuadro.
    ========================================================= */
 ;(() => {
   // El enlace al otro idioma guarda la elección (igual que en el resto del sitio)
@@ -14,22 +16,34 @@
   )
 
   const cv = document.querySelector(".lost__fx")
-  const words = [...document.querySelectorAll("[data-pull]")]
+  const hole = document.querySelector(".lost__hole")
+  const fours = [...document.querySelectorAll("[data-four]")]
   let gl
   try { gl = cv.getContext("webgl2", { antialias: false, alpha: false }) } catch (e) {}
   if (!gl) return
+
+  // Gravedad sobre los 4: de qué punto viene la luz que se ve en q (en lados de la imagen,
+  // desde el centro). La misma cuenta en el shader y aquí, para que el polvo salga del borde visible.
+  const PULL = 0.0042, TWIST = 0.0036
+  const BEND = `
+vec2 bend(vec2 q, float k){
+  float r = max(length(q), 0.05), f = 1.0 / (r * r * r);
+  float a = -${TWIST} * f * k;
+  return mat2(cos(a), sin(a), -sin(a), cos(a)) * q * (1.0 + ${PULL} * f * k);
+}`
+  function bend(x, y) {
+    const r = Math.max(Math.hypot(x, y), 0.05), f = 1 / (r * r * r), a = -TWIST * f, k = 1 + PULL * f
+    return [(Math.cos(a) * x - Math.sin(a) * y) * k, (Math.sin(a) * x + Math.cos(a) * y) * k]
+  }
+
+  const TILT = 0.68, FLAT = 0.33 // inclinación y achatado del disco en la imagen
 
   const FS = `#version 300 es
 precision highp float;
 uniform sampler2D img, txt, noi;
 uniform vec2 res, hole;    // tamaño del canvas y centro del agujero (px)
-uniform vec2 sink, from;   // por dónde entra el humo y de dónde sale (en lados de la imagen, desde el centro)
 uniform float S, time, on; // lado de la imagen (px), tiempo, entrada (0 a 1)
-uniform float gain;        // las letras pequeñas (teléfono) dan menos luz: se compensa
 out vec4 frag;
-
-const int N = 48;
-const float TAU = 6.2831853;
 
 float hash(vec2 p){ return fract(52.9829189 * fract(dot(p, vec2(0.06711056, 0.00583715)))); }
 
@@ -39,76 +53,102 @@ vec2 noise(vec2 p){
   return textureLod(noi, (i + f + 0.5) / 128.0, 0.0).rg;
 }
 vec2 fbm(vec2 p){ return noise(p) * 0.55 + noise(p * 2.1 + 17.3) * 0.29 + noise(p * 4.3 + 41.7) * 0.16; }
+${BEND}
 
 // El disco: su luz gira (dos copias desplazadas que se relevan sin que se note),
-// ondula como tras aire caliente y un reflejo suave da la vuelta.
+// ondula como tras aire caliente y lleva vetas que lo hacen menos blanco.
 vec3 disk(vec2 q){
   vec2 c = vec2(0.49, 0.503);
-  float a = 0.68;                                  // inclinación del disco en la imagen
-  mat2 R = mat2(cos(a), -sin(a), sin(a), cos(a));  // a los ejes del disco
+  mat2 R = mat2(cos(${TILT}), -sin(${TILT}), sin(${TILT}), cos(${TILT}));
   float r = length(q);
   float zone = smoothstep(0.1, 0.24, r);
-  q += (fbm(q * 9.0 + vec2(time * 0.22, -time * 0.17)) - 0.5) * 0.016 * zone;
-  q *= 1.0 + 0.006 * sin(r * 34.0 - time * 1.1);   // ondas de lente
+  q += (fbm(q * 9.0 + vec2(time * 0.22, -time * 0.17)) - 0.5) * 0.014 * zone;
   vec2 e = R * q;
-  vec2 flow = transpose(R) * vec2(-e.y * 3.0, e.x / 3.0) * 0.25 * zone;
+  vec2 flow = transpose(R) * vec2(-e.y / ${FLAT}, e.x * ${FLAT}) * 0.25 * zone;
   flow *= 1.0 - smoothstep(0.05, 0.1, e.y) * smoothstep(0.36, 0.27, r); // el aro fino de abajo no gira (se vería doble)
   float p0 = fract(time * 0.13), p1 = fract(time * 0.13 + 0.5);
   vec3 A = texture(img, c + q - flow * (p0 - 0.5)).rgb;
   vec3 B = texture(img, c + q - flow * (p1 - 0.5)).rgb;
   vec3 col = mix(A, B, abs(p0 - 0.5) * 2.0);
-  float turn = atan(e.y * 3.0, e.x);
-  col *= 1.0 + (0.11 + 0.11 * cos(turn - time * 0.7)) * zone;
+
+  // vetas en órbita, solo donde la imagen está quemada
+  vec2 o = vec2(e.x, e.y / ${FLAT});
+  float rho = length(o), turn = atan(o.y, o.x) - time * 0.45;
+  vec2 v = fbm(vec2(rho * 30.0 + 1.6 * cos(turn), 1.6 * sin(turn) + rho * 4.0));
+  float white = smoothstep(0.55, 1.0, min(col.r, min(col.g, col.b)));
+  vec3 tint = 0.62 + 0.38 * cos(6.2831853 * (v.y * 1.5 + rho * 1.2 + vec3(0.0, 0.16, 0.36)));
+  col *= mix(vec3(1.0), mix(vec3(0.98), tint, 0.3) * (0.8 + 0.36 * smoothstep(0.3, 0.65, v.x)), white * 0.8);
+  float l = dot(col, vec3(0.3, 0.55, 0.15));
+  col = max(mix(vec3(l), col, 1.3), 0.0) * 0.96;
+
   vec2 uv = c + q;
   float edge = smoothstep(0.0, 0.16, uv.x) * smoothstep(1.0, 0.84, uv.x) * smoothstep(0.0, 0.1, uv.y) * smoothstep(1.0, 0.9, uv.y);
   return col * edge;
 }
 
+float ink(vec2 q, float k){ return texture(txt, (hole + bend(q, k) * S) / res).r; }
+
 void main(){
   vec2 px = vec2(gl_FragCoord.x, res.y - gl_FragCoord.y);
   vec2 q = (px - hole) / S;
-  vec2 d = q - sink;
-  float r = max(length(d), 0.001);
+  float r = length(q);
+  float near = smoothstep(0.55, 0.28, r);
 
-  // Humo: cada punto recoge la luz de las letras que pasó por él al caer.
-  // La caída acelera cerca del final (r^1.5) y gira en espiral logarítmica.
-  float r15 = pow(r, 1.5);
-  // Coordenadas que viajan con la caída: el ruido se estira y avanza con el humo
-  vec2 n = normalize(from - sink);
-  float lane = atan(n.x * d.y - n.y * d.x, dot(n, d)) + 0.42 * log(r);
-  vec2 c = vec2(r15 * 5.0 + time * 0.55, lane * 3.6);
-  vec2 w1 = fbm(c) - 0.5;
-  vec2 w2 = fbm(c * 2.2 + w1 * 3.2 + vec2(time * 0.12, 9.0)) - 0.5;
-  vec2 warp = w1 * 0.4 + w2 * 0.26;
-  float puff = smoothstep(0.3, 0.72, fbm(c * 1.5 + w2 * 3.4 + 23.0).x); // jirones y huecos
-
-  float j = hash(gl_FragCoord.xy);
-  vec3 glow = vec3(0.0);
-  for (int i = 0; i < N; i++) {
-    float u = (float(i) + j) / float(N);
-    float back = u * u * 1.7;                      // más muestras junto a las letras
-    float k = pow(r15 + back, 0.6666667) / r;      // cuánto más lejos estaba
-    float a = -0.42 * log(k);
-    float loose = smoothstep(0.0, 0.55, u);        // cuanto más lejos de la letra, más se deshace
-    vec2 s = sink + mat2(cos(a), sin(a), -sin(a), cos(a)) * d * k + warp * loose;
-    vec2 uv = (hole + s * S) / res;
-    if (uv.x < 0.0 || uv.x > 1.0 || uv.y < 0.0 || uv.y > 1.0) continue;
-    float ink = textureLod(txt, uv, 1.0 + loose * 3.6).r;
-    float body = mix(0.55, puff * 1.7, loose);
-    // azul → violeta → coral → ámbar → blanco frío, como la luz del disco
-    float h = u * 1.3 - time * 0.06 + s.x * 0.5 + s.y * 1.4 + w1.y * 0.5;
-    vec3 hue = vec3(0.6, 0.5, 0.62) + vec3(0.4, 0.36, 0.38) * cos(TAU * (h - vec3(0.52, 0.84, 0.1)));
-    hue = mix(hue * hue, vec3(0.62, 0.66, 0.78), 0.22 + 0.2 * loose); // palidece: fantasmal
-    glow += ink * hue * body * (1.0 - u * u) * (0.35 + u);
+  // Los 4: doblados, con el RGB separándose solo en los bordes cercanos al agujero
+  vec3 four = vec3(0.0);
+  for (int i = 0; i < 6; i++) {
+    float k = float(i) / 5.0;                      // de rojo a azul, como un prisma
+    vec3 band = max(vec3(1.0 - k * 2.0, 1.0 - abs(k * 2.0 - 1.0), k * 2.0 - 1.0), 0.0);
+    four += band * ink(q, on * (1.0 + (k - 0.5) * 0.42 * near));
   }
-  float hr = length(q);
-  glow *= 17.0 * gain / float(N) * smoothstep(0.14, 0.27, hr) * smoothstep(0.0, 0.12, r) * on;
-  glow = 1.0 - exp(-glow);
+  four = min(four / vec3(1.8, 2.4, 1.8), 1.0);
+  // y deshaciéndose en grano que se va hacia él
+  vec2 g = q * S / 2.2 / max(1.0, S / 700.0) ;
+  float grain = noise(g + normalize(q) * time * 5.0).x * 0.55 + noise(g * 0.31 + normalize(q) * time * 1.6).x * 0.45;
+  four *= mix(1.0, smoothstep(0.34, 0.56, grain + 0.5 * smoothstep(0.24, 0.42, r)), on * near) * smoothstep(0.2, 0.27, r);
 
   vec3 hot = disk(q) * smoothstep(0.0, 1.0, on + 0.35);
-  vec3 col = vec3(0.0392, 0.0392, 0.0471) * smoothstep(0.1, 0.26, hr);
-  col += hot + glow * (1.0 - 0.6 * dot(hot, vec3(0.333)));
-  frag = vec4(col + (j - 0.5) / 160.0, 1.0);
+  float cover = smoothstep(0.02, 0.6, max(hot.r, max(hot.g, hot.b)));
+  vec3 col = vec3(0.0392, 0.0392, 0.0471) * smoothstep(0.1, 0.26, r) + four;
+  col = col * (1.0 - cover) + hot;
+  frag = vec4(col + (hash(gl_FragCoord.xy) - 0.5) / 200.0, 1.0);
+}`
+
+  // Polvo: cada grano sale de un 4, cae acelerando y termina girando en el plano del disco.
+  // Es una línea entre dónde está y dónde estaba un instante antes: quieto es un punto, rápido un hilo.
+  const DUST_VS = `#version 300 es
+in vec4 grain; // salida (en lados de la imagen, desde el centro), fase, azar
+in float tail;
+uniform vec2 res, hole;
+uniform float S, time, on, dpr;
+out vec3 light;
+
+vec2 path(float t, float rnd){
+  mat2 R = mat2(cos(${TILT}), -sin(${TILT}), sin(${TILT}), cos(${TILT}));
+  vec2 e = R * grain.xy;
+  float fall = pow(t, 2.1);
+  float end = mix(0.27, 0.46, rnd * rnd);
+  float rho = mix(length(e), end, smoothstep(0.0, 1.0, min(fall * 1.9, 1.0)));
+  // gira más cuanto más cerca, y al llegar sigue en órbita
+  float phi = atan(e.y, e.x) + 0.9 * log(max(length(e), end) / rho) + smoothstep(0.35, 1.0, t) * mix(1.2, 2.8, rnd);
+  float flat_ = mix(1.0, ${FLAT}, smoothstep(0.02, 0.5, fall));
+  vec2 q = transpose(R) * vec2(cos(phi) * rho, sin(phi) * rho * flat_);
+  // al soltarse, cada grano flota un poco por su cuenta
+  float w = rnd * 40.0 + t * 7.0;
+  return q + vec2(sin(w), cos(w * 1.3)) * 0.022 * t * (1.0 - t) * (0.3 + rnd);
+}
+
+void main(){
+  float rnd = fract(grain.w * 7.31);
+  float t = fract(grain.z + time * mix(0.07, 0.13, grain.w));
+  vec2 q = path(max(t - tail * 0.03, 0.0), rnd);
+  vec2 p = (hole + q * S) / res;
+  gl_Position = vec4(p.x * 2.0 - 1.0, 1.0 - p.y * 2.0, 0.0, 1.0);
+  gl_PointSize = max(1.0, mix(0.8, 1.5, step(0.95, rnd)) * dpr);
+  float a = smoothstep(0.0, 0.08, t) * smoothstep(0.95, 0.5, t) * smoothstep(0.13, 0.19, length(q));
+  // blanco al salir; al caer toma el azul, coral o ámbar del disco
+  vec3 c = rnd < 0.4 ? vec3(0.42, 0.62, 1.0) : rnd < 0.7 ? vec3(1.0, 0.46, 0.44) : vec3(1.0, 0.76, 0.36);
+  light = mix(vec3(1.0), c, smoothstep(0.1, 0.55, t)) * a * mix(0.08, 0.5, grain.w * grain.w) * (1.0 - tail) * on;
 }`
 
   // Las mismas estrellas del hero (setupOrbit en script.js): mismo reparto, colores,
@@ -128,7 +168,7 @@ void main(){
   gl_PointSize = max(1.0, (star.z > 0.85 ? 1.6 : 1.0) * dpr);
   light = tint * star.z * (0.55 + 0.45 * sin(time * 1.7 + star.w)) * 0.85 * on;
 }`
-  const STAR_FS = `#version 300 es
+  const DOT_FS = `#version 300 es
 precision mediump float;
 in vec3 light;
 out vec4 frag;
@@ -166,8 +206,9 @@ void main(){ frag = vec4(light, 1.0); }`
     gl.vertexAttribPointer(loc, size, gl.FLOAT, false, 0, 0)
   }
   const sky = program("#version 300 es\nin vec2 p; void main(){ gl_Position = vec4(p, 0.0, 1.0); }", FS)
-  const dots = program(STAR_VS, STAR_FS)
-  if (!sky || !dots) return
+  const dots = program(STAR_VS, DOT_FS)
+  const dust = program(DUST_VS, DOT_FS)
+  if (!sky || !dots || !dust) return
   attribute(sky, "p", 2, new Float32Array([-1, -1, 3, -1, -1, 3]))
   gl.useProgram(sky.p)
   gl.uniform1i(sky.u.img, 0)
@@ -206,78 +247,99 @@ void main(){ frag = vec4(light, 1.0); }`
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.REPEAT)
   gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 128, 128, 0, gl.RGBA, gl.UNSIGNED_BYTE, Uint8Array.from({ length: 128 * 128 * 4 }, () => Math.random() * 256))
 
-  // Copia de las letras (misma fuente y posición que en la página) para el shader
+  // Copia de los 4 (misma fuente y posición que en la página) para el shader
   const ink = document.createElement("canvas")
-  const ctx = ink.getContext("2d")
-  function drawInk(w, h) {
-    const k = 0.75
-    ink.width = Math.round(w * k)
-    ink.height = Math.round(h * k)
+  const ctx = ink.getContext("2d", { willReadFrequently: true })
+  let grains = 0
+  function drawFours(dpr, cx, cy, S) {
+    ink.width = cv.width
+    ink.height = cv.height
     ctx.fillStyle = "#000"
     ctx.fillRect(0, 0, ink.width, ink.height)
-    ctx.setTransform(k, 0, 0, k, 0, 0)
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
     ctx.fillStyle = "#fff"
-    const box = cv.getBoundingClientRect()
-    for (const el of words) {
-      const st = getComputedStyle(el)
+    const o = cv.getBoundingClientRect(), from = []
+    for (const el of fours) {
+      const st = getComputedStyle(el), r = el.getBoundingClientRect()
       ctx.font = `${st.fontWeight} ${st.fontSize} ${st.fontFamily}`
-      if ("letterSpacing" in ctx) ctx.letterSpacing = st.letterSpacing === "normal" ? "0px" : st.letterSpacing
-      const node = el.firstChild
-      for (const m of node.data.matchAll(/\S+/g)) {
-        const range = document.createRange()
-        range.setStart(node, m.index)
-        range.setEnd(node, m.index + m[0].length)
-        const r = range.getBoundingClientRect()
-        const f = ctx.measureText(m[0])
-        ctx.fillText(m[0], r.left - box.left, r.top - box.top + (r.height + f.fontBoundingBoxAscent - f.fontBoundingBoxDescent) / 2)
-      }
+      const m = ctx.measureText("4")
+      const x = r.left - o.left, y = r.top - o.top + (r.height + m.fontBoundingBoxAscent - m.fontBoundingBoxDescent) / 2
+      ctx.fillText("4", x, y)
+      from.push([x, y - m.actualBoundingBoxAscent, r.width, m.actualBoundingBoxAscent])
     }
     gl.activeTexture(gl.TEXTURE1)
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, ink)
     gl.generateMipmap(gl.TEXTURE_2D)
+
+    // De dónde sale cada grano: de cualquier punto de los 4, sobre todo del lado del agujero
+    const want = Math.round(Math.min(26000, Math.max(9000, S * 48)))
+    const data = [], tail = []
+    const boxes = from.map(([x, y, w, h]) => {
+      const X = Math.max(0, Math.round(x * dpr)), Y = Math.max(0, Math.round(y * dpr))
+      const W = Math.max(1, Math.round(w * dpr)), H = Math.max(1, Math.round(h * dpr))
+      return { x, y, w, h, W, H, px: ctx.getImageData(X, Y, W, H).data }
+    })
+    for (let i = 0, tries = 0; i < want && tries < want * 60; tries++) {
+      const b = boxes[tries % 2], a = Math.random(), c = Math.random()
+      if (b.px[(Math.floor(c * b.H) * b.W + Math.floor(a * b.W)) * 4] < 128) continue
+      const sx = (b.x + a * b.w - cx) / S, sy = (b.y + c * b.h - cy) / S
+      if (Math.random() > Math.exp(-Math.max(0, Math.hypot(sx, sy) - 0.27) * 11)) continue
+      // punto ya doblado: se invierte bend() por aproximaciones
+      let qx = sx, qy = sy
+      for (let n = 0; n < 8; n++) {
+        const [ux, uy] = bend(qx, qy)
+        qx += (sx - ux) * 0.7
+        qy += (sy - uy) * 0.7
+      }
+      const phase = Math.random(), rnd = Math.random()
+      data.push(qx, qy, phase, rnd, qx, qy, phase, rnd)
+      tail.push(0, 1)
+      i++
+    }
+    grains = tail.length
+    attribute(dust, "grain", 4, new Float32Array(data))
+    attribute(dust, "tail", 1, new Float32Array(tail))
   }
 
   function resize() {
     const w = cv.clientWidth, h = cv.clientHeight
     if (!w || !h) return
-    // Todo es luz difusa: no hace falta más resolución, y así va fluido en el teléfono
-    const dpr = Math.min(window.devicePixelRatio || 1, 1.25)
+    const dpr = Math.min(window.devicePixelRatio || 1, 2)
     cv.width = Math.round(w * dpr)
     cv.height = Math.round(h * dpr)
     gl.viewport(0, 0, cv.width, cv.height)
-    // El CSS decide dónde va el agujero (.lost__hole) y por dónde entra el humo (--sink-x, --sink-y)
-    const el = document.querySelector(".lost__hole"), st = getComputedStyle(el)
-    const o = cv.getBoundingClientRect(), b = el.getBoundingClientRect(), t = words[0].getBoundingClientRect()
+    const o = cv.getBoundingClientRect(), b = hole.getBoundingClientRect()
     const x = b.left - o.left + b.width * 0.49, y = b.top - o.top + b.height * 0.503
-    for (const { p, u } of [sky, dots]) {
+    for (const { p, u } of [sky, dots, dust]) {
       gl.useProgram(p)
       gl.uniform1f(u.S, b.width * dpr)
       gl.uniform2f(u.hole, x * dpr, y * dpr)
+      if (u.res) gl.uniform2f(u.res, cv.width, cv.height)
+      if (u.dpr) gl.uniform1f(u.dpr, dpr)
     }
+    gl.useProgram(dots.p)
     gl.uniform2f(dots.u.size, w, h)
-    gl.uniform1f(dots.u.dpr, dpr)
-    gl.useProgram(sky.p)
-    gl.uniform2f(sky.u.res, cv.width, cv.height)
-    gl.uniform2f(sky.u.sink, parseFloat(st.getPropertyValue("--sink-x")) || 0, parseFloat(st.getPropertyValue("--sink-y")) || 0)
-    gl.uniform2f(sky.u.from, (t.left + t.width / 2 - o.left - x) / b.width, (t.top + t.height / 2 - o.top - y) / b.width)
-    gl.uniform1f(sky.u.gain, Math.min(2.2, Math.max(1, (b.width / t.height / 3.8) ** 2 * 1.25)))
     seedStars(w, h)
-    drawInk(w, h)
+    drawFours(dpr, x, y, b.width)
   }
 
   const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches
   let raf = 0, clock = 3, last = 0, on = reduce ? 1 : 0
   const draw = () => {
-    for (const { p, u, vao } of [sky, dots]) {
+    for (const prog of [sky, dots, dust]) {
+      const { p, u, vao } = prog
       gl.useProgram(p)
       gl.bindVertexArray(vao)
       gl.uniform1f(u.time, clock)
       gl.uniform1f(u.on, on * on * (3 - 2 * on))
-      if (p === sky.p) gl.drawArrays(gl.TRIANGLES, 0, 3)
-      else {
-        gl.enable(gl.BLEND)
-        gl.drawArrays(gl.POINTS, 0, stars)
+      if (prog === sky) {
         gl.disable(gl.BLEND)
+        gl.drawArrays(gl.TRIANGLES, 0, 3)
+        gl.enable(gl.BLEND)
+      } else if (prog === dots) gl.drawArrays(gl.POINTS, 0, stars)
+      else {
+        gl.drawArrays(gl.LINES, 0, grains)
+        gl.drawArrays(gl.POINTS, 0, grains)
       }
     }
   }
@@ -285,7 +347,7 @@ void main(){ frag = vec4(light, 1.0); }`
     const dt = last ? Math.min(0.05, (ms - last) / 1000) : 0
     last = ms
     clock += dt
-    on = Math.min(1, on + dt / 1.8)
+    on = Math.min(1, on + dt / 2.4)
     draw()
     raf = requestAnimationFrame(loop)
   }

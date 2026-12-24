@@ -1344,28 +1344,32 @@ body {
 }
 
 /* =========================================================
-   Página 404 (404.js dibuja el agujero negro y las sombras)
+   Página 404 (404.js dibuja el agujero negro, los 4 y el polvo)
    ========================================================= */
 .lost { background: #0a0a0c; min-height: 100vh; min-height: 100svh; display: grid; grid-template-rows: auto 1fr; position: relative; }
-.lost__sky { position: absolute; inset: 0; overflow: hidden; }
 .lost__fx { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; }
 .lost.is-live .lost__fx { opacity: 1; }
-.lost__hole {
-  position: absolute; aspect-ratio: 1; width: min(108vh, 64vw); left: 69%; top: 50%; transform: translate(-50%, -50%);
-  background: url("img/media/black-hole.jpg") center / cover;
-  -webkit-mask: radial-gradient(closest-side, #000 70%, transparent); mask: radial-gradient(closest-side, #000 70%, transparent);
-}
-.lost.is-live .lost__hole { visibility: hidden; }
 .lost__head { position: relative; z-index: 1; height: var(--nav-h); display: flex; align-items: center; justify-content: space-between; }
 .lost__lang { font-size: 0.9375rem; color: var(--text-2); }
 .lost__lang:hover { color: var(--text); }
-.lost__main { position: relative; z-index: 1; display: flex; flex-direction: column; align-items: flex-start; justify-content: center; padding-top: 24px; padding-bottom: calc(var(--nav-h) + 24px); }
-.lost__title { display: grid; gap: 4px; }
-.lost__code { font-size: clamp(6.5rem, 17vw, 14rem); line-height: 0.92; letter-spacing: -0.04em; font-weight: 500; margin-left: -0.04em; }
-.lost__msg { font-size: clamp(1.75rem, 3.6vw, 2.75rem); line-height: 1.15; letter-spacing: -0.02em; }
-.lost__text { margin: 20px 0 32px; max-width: 400px; color: rgba(255, 255, 255, 0.75); font-size: 1.0625rem; line-height: 1.6; }
-@media (max-width: 760px) {
-  /* El humo sube y entra por la parte brillante del anillo, no por el centro */
-  .lost__hole { width: min(125vw, 62vh); left: 54%; top: 27%; --sink-x: 0.2; --sink-y: 0.17; }
-  .lost__main { justify-content: flex-end; padding-top: 38vh; padding-bottom: 48px; }
+.lost__main { position: relative; z-index: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding-bottom: calc(var(--nav-h) + 8px); }
+.lost__title { display: grid; justify-items: center; }
+.lost__code { display: flex; justify-content: center; font-size: min(43vw, 46vh, 26rem); line-height: 1; font-weight: 500; }
+.lost.is-live .lost__code { color: transparent; }
+.lost__zero { position: relative; width: 0.84em; }
+.lost__hole {
+  position: absolute; width: 1.46em; aspect-ratio: 1; left: 50%; top: 52%; transform: translate(-49%, -50.3%);
+  background: url("img/media/black-hole.jpg") center / cover; mix-blend-mode: screen;
+  -webkit-mask: radial-gradient(closest-side, #000 60%, transparent); mask: radial-gradient(closest-side, #000 60%, transparent);
+}
+.lost.is-live .lost__hole { visibility: hidden; }
+.lost__sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.lost__msg { font-size: clamp(1.625rem, 3vw, 2.25rem); line-height: 1.15; letter-spacing: -0.02em; margin-top: min(28px, 3.2vh); }
+.lost__text { margin: 14px 0 28px; max-width: 420px; color: rgba(255, 255, 255, 0.72); font-size: 1.0625rem; line-height: 1.6; }
+/* Teléfono en horizontal: todo en una pantalla */
+@media (max-height: 480px) {
+  .lost__main { padding-bottom: 20px; }
+  .lost__code { font-size: 38vh; }
+  .lost__msg { margin-top: 10px; font-size: 1.5rem; }
+  .lost__text { margin: 6px 0 14px; max-width: none; font-size: 0.9375rem; }
 }
