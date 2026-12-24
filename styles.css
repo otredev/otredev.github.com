@@ -426,7 +426,6 @@ h1, h2, h3, h4 { font-weight: 400; color: var(--text); }
 
 .refer__terms { justify-self: start; margin-top: 4px; }
 .ask__hint a, .refer__foot a { color: var(--text-2); text-decoration: underline; text-underline-offset: 3px; }
-.ask__legal { font-size: 0.75rem; color: var(--text-3); }
 .ask__status { font-size: 0.875rem; color: var(--text-2); }
 .ask__status:empty { display: none; }
 .ask__status a { color: var(--periwinkle); text-decoration: underline; text-underline-offset: 3px; }
@@ -1193,6 +1192,12 @@ body {
 .ask__panel textarea.ask__input { resize: vertical; min-height: 96px; line-height: 1.5; }
 .ask__error { font-style: normal; font-size: 0.8125rem; color: var(--coral); min-height: 0; }
 .ask__error:empty { display: none; }
+.ask__req { color: var(--coral); font-style: normal; margin-left: 3px; }
+.ask__field--phone { max-width: 320px; }
+.ask__check { display: flex; align-items: flex-start; gap: 10px; cursor: pointer; font-size: 0.875rem; line-height: 1.45; color: var(--text-2); }
+.ask__check input { flex: none; width: 18px; height: 18px; margin: 1px 0 0; accent-color: var(--periwinkle); cursor: pointer; }
+.ask__check input.has-error { outline: 1px solid var(--coral); outline-offset: 2px; }
+.ask__check a { color: var(--text); text-decoration: underline; text-underline-offset: 3px; }
 .ask__chips { display: flex; flex-wrap: wrap; gap: 8px; padding-top: 4px; }
 .ask__chip {
   padding: 8px 14px; border: 1px solid var(--line); font-size: 0.875rem; color: var(--text-2);
@@ -1209,6 +1214,7 @@ body {
 @media (max-width: 640px) {
   .ask__panel { padding: 56px 20px 28px; max-height: none; }
   .ask__row { grid-template-columns: 1fr; }
+  .ask__field--phone { max-width: none; }
 }
 
 

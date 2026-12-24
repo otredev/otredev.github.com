@@ -6,6 +6,9 @@
    Edita aquí y vuelve a correr: node tools/prerender.js
    Son plantillas generales: revísalas con un abogado antes de confiar en ellas.
    ========================================================= */
+// Fecha de los términos de uso. Las de la política de privacidad y los términos de referidos son
+// CONFIG.privacyVersion y CONFIG.referralTermsVersion (script.js): cámbialas si cambias su texto,
+// porque quedan registradas con cada aceptación.
 const LEGAL_UPDATED = "2026-12-20"
 
 const LEGAL = {
@@ -17,8 +20,8 @@ const LEGAL = {
 <h2>1. What we collect</h2>
 <h3>Information you send us</h3>
 <ul>
-  <li><strong>Contact form:</strong> your name, email, the kind of project you need and your message, plus the page you wrote from, the language of the Site and, if you arrived through a referral link, the referral code.</li>
-  <li><strong>Referral program application:</strong> your name, email, WhatsApp number (optional) and your message.</li>
+  <li><strong>Contact form:</strong> your name, email, phone number (optional), the kind of project you need and your message, plus the page you wrote from, the language of the Site and, if you arrived through a referral link, the referral code. We also record that you accepted this policy: its version and the date and time.</li>
+  <li><strong>Referral program application:</strong> your name, email, phone number (optional) and your message. We also record that you accepted this policy and the program terms: their versions and the date and time.</li>
   <li><strong>Conversations:</strong> anything you send us by WhatsApp, email or LinkedIn.</li>
 </ul>
 <h3>Information collected automatically</h3>
@@ -35,11 +38,13 @@ const LEGAL = {
   <li>To run the referral program: approve referrers, credit referred clients, calculate and pay commissions.</li>
   <li>To keep the Site secure, prevent spam and comply with legal, tax and accounting obligations.</li>
 </ul>
+<h3>Permission to contact you by phone, SMS or WhatsApp</h3>
+<p>Giving us your phone number is optional. <strong>If you provide it and accept this policy in one of our forms, you give OtreDev permission to contact you at that number by phone call, text message (SMS) or WhatsApp</strong> about your request, your project or the referral program. Your carrier’s message and data rates may apply. You can withdraw this permission at any time by replying STOP or telling us through any channel, and we will stop calling or messaging you.</p>
 
 <h2>3. Who we share it with</h2>
 <ul>
   <li><strong>Service providers</strong> that host and run the Site and our client management system (such as Cloudflare and our database provider), only to provide those services.</li>
-  <li><strong>WhatsApp (Meta)</strong>, when you choose to contact us there; its own privacy policy applies.</li>
+  <li><strong>WhatsApp (Meta)</strong>, when you contact us there or we contact you there; its own privacy policy applies.</li>
   <li><strong>Referrers:</strong> if you became our client through someone’s referral link, that person can see your business name, since when you are a client and the commission your first project generates for them. They never see your messages, contact details or other projects.</li>
   <li><strong>Authorities</strong>, when the law requires it.</li>
 </ul>
@@ -71,8 +76,8 @@ const LEGAL = {
 <h2>1. Qué datos recogemos</h2>
 <h3>Datos que nos envías</h3>
 <ul>
-  <li><strong>Formulario de contacto:</strong> tu nombre, email, el tipo de proyecto que necesitas y tu mensaje, además de la página desde la que escribes, el idioma del Sitio y, si llegaste con un enlace de referido, su código.</li>
-  <li><strong>Solicitud del programa de referidos:</strong> tu nombre, email, WhatsApp (opcional) y tu mensaje.</li>
+  <li><strong>Formulario de contacto:</strong> tu nombre, email, teléfono (opcional), el tipo de proyecto que necesitas y tu mensaje, además de la página desde la que escribes, el idioma del Sitio y, si llegaste con un enlace de referido, su código. También registramos que aceptaste esta política: su versión y la fecha y hora.</li>
+  <li><strong>Solicitud del programa de referidos:</strong> tu nombre, email, teléfono (opcional) y tu mensaje. También registramos que aceptaste esta política y las condiciones del programa: sus versiones y la fecha y hora.</li>
   <li><strong>Conversaciones:</strong> lo que nos envíes por WhatsApp, email o LinkedIn.</li>
 </ul>
 <h3>Datos que se recogen automáticamente</h3>
@@ -89,11 +94,13 @@ const LEGAL = {
   <li>Para gestionar el programa de referidos: aprobar referidos, atribuir los clientes referidos y calcular y pagar comisiones.</li>
   <li>Para mantener el Sitio seguro, evitar spam y cumplir obligaciones legales, fiscales y contables.</li>
 </ul>
+<h3>Permiso para contactarte por llamada, SMS o WhatsApp</h3>
+<p>Darnos tu número de teléfono es opcional. <strong>Si lo indicas y aceptas esta política en uno de nuestros formularios, das permiso a OtreDev para contactarte en ese número por llamada, mensaje de texto (SMS) o WhatsApp</strong> sobre tu solicitud, tu proyecto o el programa de referidos. Tu operador puede cobrarte los mensajes o los datos. Puedes retirar este permiso cuando quieras respondiendo STOP o avisándonos por cualquier medio, y dejaremos de llamarte o escribirte.</p>
 
 <h2>3. Con quién los compartimos</h2>
 <ul>
   <li><strong>Proveedores</strong> que alojan y hacen funcionar el Sitio y nuestro sistema de gestión de clientes (como Cloudflare y nuestro proveedor de base de datos), solo para prestar esos servicios.</li>
-  <li><strong>WhatsApp (Meta)</strong>, cuando eliges contactarnos por ahí; se aplica su propia política de privacidad.</li>
+  <li><strong>WhatsApp (Meta)</strong>, cuando nos contactas o te contactamos por ahí; se aplica su propia política de privacidad.</li>
   <li><strong>Referidos:</strong> si te hiciste cliente con el enlace de alguien, esa persona puede ver el nombre de tu negocio, desde cuándo eres cliente y la comisión que le genera tu primer proyecto. Nunca ve tus mensajes, tus datos de contacto ni tus otros proyectos.</li>
   <li><strong>Autoridades</strong>, cuando la ley lo exija.</li>
 </ul>

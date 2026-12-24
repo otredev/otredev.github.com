@@ -492,27 +492,35 @@
           <form class="refer__form" id="referForm" novalidate>
             <div class="ask__row">
               <label class="ask__field">
-                <span data-i18n="ref.f.name">Your name</span>
+                <span><span data-i18n="ref.f.name">Your name</span><i class="ask__req" aria-hidden="true">*</i></span>
                 <input class="ask__input" name="name" type="text" autocomplete="name" maxlength="120" required>
                 <em class="ask__error" data-error="name"></em>
               </label>
               <label class="ask__field">
-                <span data-i18n="ref.f.email">Email</span>
+                <span><span data-i18n="ref.f.email">Email</span><i class="ask__req" aria-hidden="true">*</i></span>
                 <input class="ask__input" name="email" type="email" inputmode="email" autocomplete="email" maxlength="200" required>
                 <em class="ask__error" data-error="email"></em>
               </label>
             </div>
             <label class="ask__field">
-              <span data-i18n="ref.f.phone">WhatsApp (optional)</span>
+              <span data-i18n="ref.f.phone">Phone number (optional)</span>
               <input class="ask__input" name="phone" type="tel" inputmode="tel" autocomplete="tel" maxlength="40">
+              <em class="ask__error" data-error="phone"></em>
             </label>
             <label class="ask__field">
               <span data-i18n="ref.f.msg">Who would you recommend me to? (optional)</span>
               <textarea class="ask__input" name="message" rows="3" maxlength="2000" placeholder="Clients of my agency, local shops, my network on LinkedIn…" data-i18n-placeholder="ref.msg.ph"></textarea>
             </label>
             <label class="refer__hp" aria-hidden="true">Website <input name="website" type="text" tabindex="-1" autocomplete="off"></label>
+            <div class="ask__field">
+              <label class="ask__check">
+                <input name="accept" type="checkbox" required>
+                <span><span data-i18n-html="ref.f.accept">I have read and accept the <a href="privacy.html" target="_blank">privacy policy</a> and the <a href="referral-terms.html" target="_blank">program terms</a>.</span><i class="ask__req" aria-hidden="true">*</i></span>
+              </label>
+              <em class="ask__error" data-error="accept"></em>
+            </div>
             <div class="refer__foot">
-              <span class="ask__hint" data-i18n-html="ref.note">No cost. By requesting your link you accept the <a href="referral-terms.html">program terms</a>.</span>
+              <span class="ask__hint" data-i18n="ref.note">No cost.</span>
               <button type="submit" class="btn btn--primary">
                 <span data-i18n="ref.send">Request my link</span>
                 <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>

@@ -40,7 +40,8 @@ const I18N = run("I18N")
 const PROJECTS = run("PROJECTS")
 const CONFIG = run("CONFIG")
 const LEGAL = run("LEGAL")
-const LEGAL_UPDATED = run("LEGAL_UPDATED")
+// La fecha de la privacidad y de los términos de referidos es la versión que se registra al aceptarlos.
+const legalDate = (key) => ({ privacy: CONFIG.privacyVersion, referrals: CONFIG.referralTermsVersion })[key] || run("LEGAL_UPDATED")
 
 const LANGS = {
   en: { dir: "", base: "", locale: "en_US", name: "English" },
@@ -186,7 +187,7 @@ function graphFor(l, page, html) {
       name: T(PAGES[page].title),
       description: T(PAGES[page].desc),
       inLanguage: l,
-      dateModified: LEGAL_UPDATED,
+      dateModified: legalDate(PAGES[page].legal),
       isPartOf: { "@id": website },
       about: { "@id": org },
     })
@@ -331,7 +332,7 @@ function build(page, source, l) {
   let html = bake(source, l)
   const legal = PAGES[page].legal
   if (legal) {
-    const date = new Date(`${LEGAL_UPDATED}T12:00:00Z`).toLocaleDateString(l === "es" ? "es-ES" : "en-US", { year: "numeric", month: "long", day: "numeric", timeZone: "UTC" })
+    const date = new Date(`${legalDate(legal)}T12:00:00Z`).toLocaleDateString(l === "es" ? "es-ES" : "en-US", { year: "numeric", month: "long", day: "numeric", timeZone: "UTC" })
     html = between(html, "legal", LEGAL[legal][l])
     html = between(html, "legaldate", date)
     html = html.replace(/<title\b([^>]*)>([^<]*)<\/title>/, (m, a, t) => `<title>${t} | OtreDev</title>`) // sin data-i18n: el JavaScript no la cambia
@@ -364,7 +365,7 @@ const legalSource = (page) =>
   read("tools/legal-template.html")
     .replace(/LEGALKEY/g, `legal.${PAGES[page].legal}`)
     .replace(/LEGALFILE/g, page)
-    .replace(/LEGALDATE/g, LEGAL_UPDATED)
+    .replace(/LEGALDATE/g, legalDate(PAGES[page].legal))
 for (const page of Object.keys(PAGES)) {
   const source = PAGES[page].legal ? legalSource(page) : read(page)
   write(page, build(page, source, "en"))

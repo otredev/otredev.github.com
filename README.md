@@ -16,7 +16,7 @@ Sitio estático de OtreDev, estudio de desarrollo de software ágil con IA.
 
 Todo lo editable está al inicio de `script.js`:
 
-- `CONFIG` — WhatsApp, LinkedIn, GitHub e idioma predeterminado. Si un campo queda vacío, su enlace se oculta. El formulario de contacto abre WhatsApp con nombre, email, asunto y mensaje.
+- `CONFIG` — WhatsApp, LinkedIn, GitHub e idioma predeterminado. Si un campo queda vacío, su enlace se oculta. El formulario de contacto llega al dashboard por el portal (si falla, abre WhatsApp con los datos). `privacyVersion` y `referralTermsVersion` son las fechas de la política de privacidad y de los términos de referidos, y se registran con cada aceptación: cámbialas cuando cambies su texto.
 - `PROJECTS` — lista de proyectos. `featured: true` los muestra en la página de inicio.
 
 ## Después de cada cambio

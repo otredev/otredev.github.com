@@ -16,6 +16,11 @@ const CONFIG = {
   // Portal de Leads Scraping: recibe los formularios (contacto y referidos) y cuenta
   // las visitas de cada enlace de referido. Vacío: todo va solo por WhatsApp.
   portalUrl: "https://portal.softwarefactory-group.workers.dev",
+  // Versión (fecha) de la política de privacidad: se muestra en la página y queda registrada con
+  // cada aceptación. Cámbiala siempre que cambies su texto (tools/legal-content.js).
+  privacyVersion: "2026-12-24",
+  // Igual, para los términos del programa de referidos.
+  referralTermsVersion: "2026-12-20",
 }
 
 /* ---------------------------------------------------------
@@ -825,8 +830,8 @@ function checkRef(code) {
    Al enviar abre WhatsApp con el mensaje listo.
    --------------------------------------------------------- */
 const ASK_SERVICES = ["web", "app", "ai", "other"]
-const emptyAsk = () => ({ name: "", email: "", service: "", msg: "", ref: currentRef() })
-const ask = { open: false, done: false, data: { name: "", email: "", service: "", msg: "", ref: "" }, errors: {}, lastFocus: null }
+const emptyAsk = () => ({ name: "", email: "", phone: "", service: "", msg: "", ref: currentRef(), privacy: false })
+const ask = { open: false, done: false, data: { name: "", email: "", phone: "", service: "", msg: "", ref: "", privacy: false }, errors: {}, lastFocus: null }
 
 function escapeHtml(str) {
   return String(str).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c])
@@ -864,7 +869,7 @@ function buildAsk() {
   el.addEventListener("input", (e) => {
     const f = e.target.closest("[data-field]")
     if (!f) return
-    ask.data[f.dataset.field] = f.value
+    ask.data[f.dataset.field] = f.type === "checkbox" ? f.checked : f.value
     if (f.dataset.field === "ref") ask.refChecked = false
     delete ask.errors[f.dataset.field]
     f.classList.remove("has-error")
@@ -884,7 +889,7 @@ function buildAsk() {
     }
     // Mantener el foco dentro del modal
     if (e.key === "Tab") {
-      const f = $$("button, input, textarea", el).filter((x) => x.offsetParent && !x.disabled)
+      const f = $$("button, input, textarea, a[href]", el).filter((x) => x.offsetParent && !x.disabled)
       if (!f.length) return
       if (e.shiftKey && document.activeElement === f[0]) { e.preventDefault(); f[f.length - 1].focus() }
       else if (!e.shiftKey && document.activeElement === f[f.length - 1]) { e.preventDefault(); f[0].focus() }
@@ -898,6 +903,7 @@ function renderAsk(focus) {
   const panel = $(".ask__panel", el)
   const d = ask.data
   const err = (k) => (ask.errors[k] ? t(ask.errors[k]) : "")
+  const req = '<i class="ask__req" aria-hidden="true">*</i>'
   const close = `<button type="button" class="ask__close" data-ask-close aria-label="${t("ask.close")}">${CLOSE_ICON}</button>`
 
   if (ask.done) {
@@ -922,19 +928,24 @@ function renderAsk(focus) {
       </header>
       <div class="ask__row">
         <label class="ask__field">
-          <span>${t("ask.f.name")}</span>
-          <input class="ask__input${err("name") ? " has-error" : ""}" data-field="name" type="text" autocomplete="name" placeholder="${t("ask.name.ph")}" value="${escapeHtml(d.name)}">
+          <span>${t("ask.f.name")}${req}</span>
+          <input class="ask__input${err("name") ? " has-error" : ""}" data-field="name" type="text" aria-required="true" autocomplete="name" placeholder="${t("ask.name.ph")}" value="${escapeHtml(d.name)}">
           <em class="ask__error" data-error="name">${err("name")}</em>
         </label>
         <label class="ask__field">
-          <span>${t("ask.f.email")}</span>
-          <input class="ask__input${err("email") ? " has-error" : ""}" data-field="email" type="email" inputmode="email" autocomplete="email" placeholder="${t("ask.email.ph")}" value="${escapeHtml(d.email)}">
+          <span>${t("ask.f.email")}${req}</span>
+          <input class="ask__input${err("email") ? " has-error" : ""}" data-field="email" type="email" aria-required="true" inputmode="email" autocomplete="email" placeholder="${t("ask.email.ph")}" value="${escapeHtml(d.email)}">
           <em class="ask__error" data-error="email">${err("email")}</em>
         </label>
       </div>
+      <label class="ask__field ask__field--phone">
+        <span>${t("ask.f.phone")}</span>
+        <input class="ask__input${err("phone") ? " has-error" : ""}" data-field="phone" type="tel" inputmode="tel" autocomplete="tel" maxlength="40" placeholder="${t("ask.phone.ph")}" value="${escapeHtml(d.phone)}">
+        <em class="ask__error" data-error="phone">${err("phone")}</em>
+      </label>
       <div class="ask__field">
-        <span id="askNeed">${t("ask.f.service")}</span>
-        <div class="ask__chips" role="radiogroup" aria-labelledby="askNeed">
+        <span id="askNeed">${t("ask.f.service")}${req}</span>
+        <div class="ask__chips" role="radiogroup" aria-required="true" aria-labelledby="askNeed">
           ${ASK_SERVICES.map(
             (s) => `<button type="button" class="ask__chip${d.service === s ? " is-selected" : ""}" data-choice="${s}" role="radio" aria-checked="${d.service === s}">${t("ask.opt." + s)}</button>`,
           ).join("")}
@@ -942,8 +953,8 @@ function renderAsk(focus) {
         <em class="ask__error" data-error="service">${err("service")}</em>
       </div>
       <label class="ask__field">
-        <span>${t("ask.f.msg")}</span>
-        <textarea class="ask__input${err("msg") ? " has-error" : ""}" data-field="msg" rows="4" placeholder="${t("ask.msg.ph")}">${escapeHtml(d.msg)}</textarea>
+        <span>${t("ask.f.msg")}${req}</span>
+        <textarea class="ask__input${err("msg") ? " has-error" : ""}" data-field="msg" aria-required="true" rows="4" placeholder="${t("ask.msg.ph")}">${escapeHtml(d.msg)}</textarea>
         <em class="ask__error" data-error="msg">${err("msg")}</em>
       </label>
       <label class="ask__field ask__field--ref">
@@ -951,8 +962,15 @@ function renderAsk(focus) {
         <input class="ask__input${err("ref") ? " has-error" : ""}" data-field="ref" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="16" placeholder="${t("ask.ref.ph")}" value="${escapeHtml(d.ref || "")}">
         <em class="ask__error" data-error="ref">${err("ref") || (d.ref && d.ref.trim().toUpperCase() === currentRef() ? t("ask.ref.ok") : "")}</em>
       </label>
+      <div class="ask__field">
+        <label class="ask__check">
+          <input class="${err("privacy") ? "has-error" : ""}" data-field="privacy" type="checkbox" aria-required="true"${d.privacy ? " checked" : ""}>
+          <span>${t("ask.f.privacy")}${req}</span>
+        </label>
+        <em class="ask__error" data-error="privacy">${err("privacy")}</em>
+      </div>
       <footer class="ask__foot">
-        <span class="ask__hint">${t("ask.review.s")}<br><small class="ask__legal">${t("ask.legal")}</small></span>
+        <span class="ask__hint">${t("ask.review.s")}</span>
         <button type="submit" class="btn btn--primary">${t("ask.send")} ${ARROW}</button>
       </footer>
       <p class="ask__status" role="status" aria-live="polite"></p>
@@ -965,14 +983,18 @@ function sendAsk() {
   const e = {}
   if (!d.name.trim()) e.name = "ask.err.required"
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(d.email.trim())) e.email = "ask.err.email"
+  const phone = d.phone.trim()
+  if (phone && phone.replace(/\D/g, "").length < 7) e.phone = "ask.err.phone"
   if (!d.service) e.service = "ask.err.choice"
   if (!d.msg.trim()) e.msg = "ask.err.required"
   const refCode = (d.ref || "").trim().toUpperCase()
   if (refCode && !REF_RE.test(refCode)) e.ref = "ask.err.ref"
+  if (!d.privacy) e.privacy = "ask.err.privacy"
   ask.errors = e
   if (Object.keys(e).length) {
     renderAsk(false)
-    const first = $("#ask .has-error") || $("#ask .ask__chip")
+    const key = Object.keys(e)[0]
+    const first = $(key === "service" ? "#ask .ask__chip" : `#ask [data-field="${key}"]`)
     if (first) first.focus()
     return
   }
@@ -1000,6 +1022,9 @@ function sendAsk() {
   const payload = {
     name: d.name.trim(),
     email: d.email.trim(),
+    phone,
+    // Prueba de la aceptación: versión de la política. La fecha y hora las pone el portal.
+    privacy: CONFIG.privacyVersion,
     service: t("ask.opt." + d.service),
     message: d.msg.trim(),
     ref,
@@ -1028,11 +1053,14 @@ function sendAsk() {
         "",
         `*${t("wa.name")}:* ${payload.name}`,
         `*${t("wa.email")}:* ${payload.email}`,
+        ...(phone ? [`*${t("wa.phone")}:* ${phone}`] : []),
         `*${t("wa.subject")}:* ${payload.service}`,
         "",
         `*${t("wa.msg")}:*`,
         payload.message,
         ...(ref ? ["", `*${t("wa.ref")}:* ${ref}`] : []),
+        "",
+        `${t("wa.privacy")} (${CONFIG.privacyVersion})`,
       ].join("\n")
       // Como antes: se abre WhatsApp con el mensaje listo. Si el navegador bloquea la
       // ventana, queda el enlace para abrirlo a mano.
@@ -1112,12 +1140,17 @@ function setupReferForm() {
       email: field("email").value.trim(),
       phone: field("phone").value.trim(),
       message: field("message").value.trim(),
+      // Prueba de la aceptación: versiones de los textos. La fecha y hora las pone el portal.
+      privacy: CONFIG.privacyVersion,
+      terms: CONFIG.referralTermsVersion,
       website: field("website").value,
       lang,
     }
     let bad = false
     if (data.name.length < 2) { showError("name", "ask.err.required"); bad = true }
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(data.email)) { showError("email", "ask.err.email"); bad = true }
+    if (data.phone && data.phone.replace(/\D/g, "").length < 7) { showError("phone", "ask.err.phone"); bad = true }
+    if (!field("accept").checked) { showError("accept", "ref.err.accept"); bad = true }
     if (bad) return ($(".has-error", form) || form).focus()
     const btn = $("button[type=submit]", form)
     btn.disabled = true
@@ -1134,7 +1167,7 @@ function setupReferForm() {
       done.focus()
     } catch (err) {
       btn.disabled = false
-      const text = [t("ref.wa.hello"), "", `*${t("wa.name")}:* ${data.name}`, `*${t("wa.email")}:* ${data.email}`, data.phone && `*WhatsApp:* ${data.phone}`, data.message && `\n${data.message}`].filter(Boolean).join("\n")
+      const text = [t("ref.wa.hello"), "", `*${t("wa.name")}:* ${data.name}`, `*${t("wa.email")}:* ${data.email}`, data.phone && `*${t("wa.phone")}:* ${data.phone}`, data.message && `\n${data.message}`, `\n${t("ref.wa.accept").replace("{privacy}", data.privacy).replace("{terms}", data.terms)}`].filter(Boolean).join("\n")
       // Como antes: se abre WhatsApp con la solicitud; si el navegador lo bloquea, queda el enlace.
       const win = openExternal(waLink(text))
       if (win) {
