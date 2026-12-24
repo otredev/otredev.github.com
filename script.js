@@ -942,6 +942,7 @@ function renderAsk(focus) {
         <span>${t("ask.f.phone")}</span>
         <input class="ask__input${err("phone") ? " has-error" : ""}" data-field="phone" type="tel" inputmode="tel" autocomplete="tel" maxlength="40" placeholder="${t("ask.phone.ph")}" value="${escapeHtml(d.phone)}">
         <em class="ask__error" data-error="phone">${err("phone")}</em>
+        <small class="ask__note">${t("form.phoneNote")}</small>
       </label>
       <div class="ask__field">
         <span id="askNeed">${t("ask.f.service")}${req}</span>

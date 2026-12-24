@@ -1193,7 +1193,8 @@ body {
 .ask__error { font-style: normal; font-size: 0.8125rem; color: var(--coral); min-height: 0; }
 .ask__error:empty { display: none; }
 .ask__req { color: var(--coral); font-style: normal; margin-left: 3px; }
-.ask__field--phone { max-width: 320px; }
+.ask__field--phone .ask__input { max-width: 320px; }
+.ask__note { font-size: 0.75rem; line-height: 1.45; color: var(--text-3); }
 .ask__check { display: flex; align-items: flex-start; gap: 10px; cursor: pointer; font-size: 0.875rem; line-height: 1.45; color: var(--text-2); }
 .ask__check input { flex: none; width: 18px; height: 18px; margin: 1px 0 0; accent-color: var(--periwinkle); cursor: pointer; }
 .ask__check input.has-error { outline: 1px solid var(--coral); outline-offset: 2px; }
@@ -1214,7 +1215,7 @@ body {
 @media (max-width: 640px) {
   .ask__panel { padding: 56px 20px 28px; max-height: none; }
   .ask__row { grid-template-columns: 1fr; }
-  .ask__field--phone { max-width: none; }
+  .ask__field--phone .ask__input { max-width: none; }
 }
 
 
