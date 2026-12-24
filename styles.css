@@ -336,6 +336,7 @@ h1, h2, h3, h4 { font-weight: 400; color: var(--text); }
 .paper__kind { display: inline-flex; align-items: center; gap: 8px; }
 .paper__kind::before { content: ""; width: 6px; height: 6px; background: var(--periwinkle); }
 .paper__kind--client::before { background: var(--coral); }
+.paper__kind--demo::before { background: var(--text-3); }
 .paper__open h3 { font-size: 1.1875rem; line-height: 1.3; font-weight: 400; margin-top: 20px; }
 .paper__open p { color: var(--text-2); font-size: 0.9375rem; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 .paper__more { margin-top: auto; padding-top: 16px; display: inline-flex; align-items: center; gap: 8px; font-size: 0.875rem; color: var(--text-2); transition: color 0.2s; }
@@ -578,6 +579,7 @@ h1, h2, h3, h4 { font-weight: 400; color: var(--text); }
 }
 .project__badge::before { content: ""; width: 5px; height: 5px; background: var(--periwinkle); }
 .project__badge--client::before { background: var(--coral); }
+.project__badge--demo::before { background: var(--text-3); }
 .project__body { padding: 24px; display: flex; flex-direction: column; gap: 8px; flex: 1; }
 .project__type { font-size: 0.8125rem; color: var(--text-3); }
 .project__body h3 { font-size: 1.1875rem; font-weight: 400; }

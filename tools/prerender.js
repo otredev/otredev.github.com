@@ -79,9 +79,12 @@ function graphFor(l, page, html) {
 
   const graph = [
     {
-      "@type": ["Organization", "ProfessionalService"],
+      // Marca de un desarrollador freelance (no una empresa): un servicio profesional cuyo
+      // fundador y único responsable es Heberto.
+      "@type": "ProfessionalService",
       "@id": org,
       name: "OtreDev",
+      alternateName: "OtreDev — Heberto Urribarri",
       url: `${SITE}/`,
       logo: `${SITE}/img/brand/apple-touch-icon.png`,
       image: `${SITE}/og-image.png`,
@@ -102,7 +105,7 @@ function graphFor(l, page, html) {
         url: `https://wa.me/${CONFIG.whatsapp}`,
         availableLanguage: ["English", "Spanish"],
       },
-      sameAs: [CONFIG.github].filter(Boolean),
+      sameAs: [CONFIG.linkedin, CONFIG.github].filter(Boolean),
       knowsAbout: ["Web development", "Web applications", "Mobile apps", "Business process automation", "ETL", "AI agents", "WordPress", "Odoo"],
       hasOfferCatalog: {
         "@type": "OfferCatalog",
@@ -123,10 +126,12 @@ function graphFor(l, page, html) {
       "@type": "Person",
       "@id": person,
       name: "Heberto Urribarri",
-      jobTitle: T("founder.role"),
+      jobTitle: l === "es" ? "Desarrollador de software freelance" : "Freelance software developer",
+      hasOccupation: { "@type": "Occupation", name: l === "es" ? "Desarrollador de software freelance" : "Freelance software developer" },
       description: T("founder.p1"),
       image: `${SITE}/img/foto.jpg`,
       worksFor: { "@id": org },
+      url: `${home}#fundador`,
       alumniOf: { "@type": "CollegeOrUniversity", name: "Universidad Rafael Urdaneta" },
       address: { "@type": "PostalAddress", addressLocality: "Orlando", addressRegion: "FL", addressCountry: "US" },
       knowsLanguage: ["en", "es"],
@@ -134,12 +139,19 @@ function graphFor(l, page, html) {
       sameAs: [CONFIG.linkedin, "https://github.com/0trebeh"].filter(Boolean),
     },
     {
+      // Nombre del sitio para Google (en vez de "Cloudflare", por estar en pages.dev):
+      // el nombre preferido y, por si no lo elige, alternativas (la última, el subdominio).
       "@type": "WebSite",
       "@id": website,
       url: `${SITE}/`,
       name: "OtreDev",
+      alternateName: ["OtreDev — Heberto Urribarri", "otredev.pages.dev"],
+      description: T("meta.desc"),
       inLanguage: ["en", "es"],
       publisher: { "@id": org },
+      author: { "@id": person },
+      copyrightHolder: { "@id": person },
+      termsOfService: url(l, "terms.html"),
     },
   ]
 
