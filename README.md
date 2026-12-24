@@ -4,6 +4,7 @@ Sitio estático de OtreDev, estudio de desarrollo de software ágil con IA.
 
 - `index.html` — página principal (servicios, proceso, proyectos, fundador, FAQ, contacto)
 - `portfolio.html` — portafolio completo con filtros y detalle de cada proyecto
+- `404.html` — página no encontrada (se genera desde `tools/404-template.html`); `404.js` dibuja el agujero negro
 - `styles.css` — estilos
 - `script.js` — datos editables (contacto y proyectos) y comportamiento
 - `i18n.js` — todos los textos en inglés y español (inglés por defecto)

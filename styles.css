@@ -1307,3 +1307,64 @@ body {
   .statement__inner { justify-content: flex-start; }
   .statement--photo .statement__text { max-width: 560px; font-size: clamp(1.8rem, 7vw, 2.6rem); }
 }
+
+
+/* =========================================================
+   Barra de desplazamiento: una línea muy fina con un rectángulo
+   blanco translúcido centrado sobre ella y un borde de
+   aberración cromática (rojo a un lado, azul al otro).
+   Solo con mouse: en el teléfono se queda la del sistema.
+   ========================================================= */
+@media (hover: hover) and (pointer: fine) {
+  ::-webkit-scrollbar { width: 17px; height: 17px; background: transparent; }
+  ::-webkit-scrollbar-corner, ::-webkit-resizer { background-color: transparent; }
+  ::-webkit-scrollbar-track:vertical { background: linear-gradient(rgba(255, 255, 255, 0.2) 0 0) center / 1px 100% no-repeat; }
+  ::-webkit-scrollbar-track:horizontal { background: linear-gradient(rgba(255, 255, 255, 0.2) 0 0) center / 100% 1px no-repeat; }
+  ::-webkit-scrollbar-thumb { --sb: rgba(255, 255, 255, 0.3); --sb-r: rgba(255, 74, 92, 0.45); --sb-b: rgba(56, 142, 255, 0.5); }
+  ::-webkit-scrollbar-thumb:hover { --sb: rgba(255, 255, 255, 0.46); --sb-r: rgba(255, 74, 92, 0.75); --sb-b: rgba(56, 142, 255, 0.8); }
+  ::-webkit-scrollbar-thumb:active { --sb: rgba(255, 255, 255, 0.62); --sb-r: rgba(255, 74, 92, 1); --sb-b: rgba(56, 142, 255, 1); }
+  ::-webkit-scrollbar-thumb:vertical {
+    min-height: 56px;
+    background:
+      linear-gradient(var(--sb) 0 0) center / 7px calc(100% - 8px) no-repeat,
+      linear-gradient(90deg, transparent, var(--sb-r)) 0 50% / 5px calc(100% - 10px) no-repeat,
+      linear-gradient(270deg, transparent, var(--sb-b)) 100% 50% / 5px calc(100% - 10px) no-repeat;
+  }
+  ::-webkit-scrollbar-thumb:horizontal {
+    min-width: 56px;
+    background:
+      linear-gradient(var(--sb) 0 0) center / calc(100% - 8px) 7px no-repeat,
+      linear-gradient(180deg, transparent, var(--sb-r)) 50% 0 / calc(100% - 10px) 5px no-repeat,
+      linear-gradient(0deg, transparent, var(--sb-b)) 50% 100% / calc(100% - 10px) 5px no-repeat;
+  }
+  /* Firefox no permite dibujarla: fina y translúcida */
+  @supports not selector(::-webkit-scrollbar) {
+    * { scrollbar-width: thin; scrollbar-color: rgba(255, 255, 255, 0.4) transparent; }
+  }
+}
+
+/* =========================================================
+   Página 404 (404.js dibuja el agujero negro y las sombras)
+   ========================================================= */
+.lost { background: #050506; min-height: 100vh; min-height: 100svh; display: grid; grid-template-rows: auto 1fr; position: relative; }
+.lost__sky { position: absolute; inset: 0; overflow: hidden; }
+.lost__fx { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; }
+.lost.is-live .lost__fx { opacity: 1; }
+.lost__hole {
+  position: absolute; aspect-ratio: 1; width: min(108vh, 64vw); left: 69%; top: 50%; transform: translate(-50%, -50%);
+  background: url("img/media/black-hole.jpg") center / cover;
+  -webkit-mask: radial-gradient(closest-side, #000 70%, transparent); mask: radial-gradient(closest-side, #000 70%, transparent);
+}
+.lost.is-live .lost__hole { visibility: hidden; }
+.lost__head { position: relative; z-index: 1; height: var(--nav-h); display: flex; align-items: center; justify-content: space-between; }
+.lost__lang { font-size: 0.9375rem; color: var(--text-2); }
+.lost__lang:hover { color: var(--text); }
+.lost__main { position: relative; z-index: 1; display: flex; flex-direction: column; align-items: flex-start; justify-content: center; padding-top: 24px; padding-bottom: calc(var(--nav-h) + 24px); }
+.lost__title { display: grid; gap: 4px; }
+.lost__code { font-size: clamp(6.5rem, 17vw, 14rem); line-height: 0.92; letter-spacing: -0.04em; font-weight: 500; margin-left: -0.04em; }
+.lost__msg { font-size: clamp(1.75rem, 3.6vw, 2.75rem); line-height: 1.15; letter-spacing: -0.02em; }
+.lost__text { margin: 20px 0 32px; max-width: 400px; color: rgba(255, 255, 255, 0.75); font-size: 1.0625rem; line-height: 1.6; }
+@media (max-width: 760px) {
+  .lost__hole { width: min(125vw, 62vh); left: 54%; top: 27%; }
+  .lost__main { justify-content: flex-end; padding-top: 38vh; padding-bottom: 48px; }
+}

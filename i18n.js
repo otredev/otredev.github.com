@@ -10,6 +10,10 @@ const I18N = {
     "meta.pfDesc": "Websites, web apps, tools and games built by OtreDev for clients in Orlando, FL and Latin America, with the challenge, solution and tech stack of each project.",
     "founder.alt": "Heberto Urribarri, freelance developer behind OtreDev",
 
+    "nf.meta": "Page not found | OtreDev",
+    "nf.title": "Page not found",
+    "nf.text": "This page crossed the event horizon. Nothing comes back from there, but you can.",
+    "nf.home": "Back to home",
     "nav.services": "Services",
     "nav.process": "Process",
     "nav.projects": "Work",
@@ -303,6 +307,10 @@ const I18N = {
     "meta.pfDesc": "Sitios web, apps, herramientas y juegos creados por OtreDev para clientes en Orlando, FL y Latinoamérica, con el reto, la solución y la tecnología de cada proyecto.",
     "founder.alt": "Heberto Urribarri, desarrollador freelance detrás de OtreDev",
 
+    "nf.meta": "Página no encontrada | OtreDev",
+    "nf.title": "Página no encontrada",
+    "nf.text": "Esta página cruzó el horizonte de sucesos. De ahí no vuelve nada, pero tú sí puedes.",
+    "nf.home": "Volver al inicio",
     "nav.services": "Servicios",
     "nav.process": "Proceso",
     "nav.projects": "Trabajo",

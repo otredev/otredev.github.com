@@ -372,6 +372,20 @@ for (const page of Object.keys(PAGES)) {
   write(`es/${page}`, build(page, source, "es"))
 }
 
+/* ---------- 404.html y es/404.html (Cloudflare Pages las sirve solas) ---------- */
+for (const l of Object.keys(LANGS)) {
+  const other = l === "en" ? "es" : "en"
+  write(
+    `${LANGS[l].dir}404.html`,
+    bake(read("tools/404-template.html"), l)
+      .replace(/PAGELANG/g, l)
+      .replace(/HOMEURL/g, `/${LANGS[l].dir}`)
+      .replace(/ALTURL/g, `/${LANGS[other].dir}`)
+      .replace(/ALTLANG/g, other)
+      .replace(/ALTNAME/g, LANGS[other].name),
+  )
+}
+
 /* ---------- robots.txt ---------- */
 const aiBots = [
   "GPTBot", "OAI-SearchBot", "ChatGPT-User", "ClaudeBot", "Claude-SearchBot", "Claude-User",
@@ -469,4 +483,4 @@ write(
   write("llms.txt", lines.join("\n"))
 }
 
-console.log("Listo: index.html, portfolio.html, es/, robots.txt, sitemap.xml y llms.txt")
+console.log("Listo: index.html, portfolio.html, 404.html, es/, robots.txt, sitemap.xml y llms.txt")

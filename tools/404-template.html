@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="PAGELANG">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title data-i18n="nf.meta">Page not found | OtreDev</title>
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#050506">
+  <meta name="color-scheme" content="dark only">
+  <meta name="darkreader-lock">
+  <!-- Rutas absolutas: esta página responde en cualquier dirección (/a/b/c) -->
+  <link rel="icon" href="/img/brand/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="/img/brand/favicon-32.png" sizes="32x32" type="image/png">
+  <link rel="apple-touch-icon" href="/img/brand/apple-touch-icon.png">
+  <link rel="preload" href="/img/media/black-hole.jpg" as="image">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body class="lost">
+  <div class="lost__sky" aria-hidden="true">
+    <div class="lost__hole"></div>
+    <canvas class="lost__fx"></canvas>
+  </div>
+
+  <header class="lost__head container">
+    <a href="HOMEURL" class="brand"><span class="brand__mark" aria-hidden="true"></span>otredev</a>
+    <a href="ALTURL" hreflang="ALTLANG" lang="ALTLANG" class="lost__lang">ALTNAME</a>
+  </header>
+
+  <main class="lost__main container">
+    <h1 class="lost__title">
+      <span class="lost__code" data-pull>404</span>
+      <span class="lost__msg" data-pull data-i18n="nf.title">Page not found</span>
+    </h1>
+    <p class="lost__text" data-i18n="nf.text">This page crossed the event horizon. Nothing comes back from there, but you can.</p>
+    <a href="HOMEURL" class="btn btn--primary">
+      <span data-i18n="nf.home">Back to home</span>
+      <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+    </a>
+  </main>
+  <script src="/404.js" defer></script>
+</body>
+</html>
