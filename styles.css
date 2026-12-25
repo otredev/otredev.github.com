@@ -1330,6 +1330,10 @@ body {
 .rvw__track { display: flex; width: max-content; animation: rvwMove 60s linear infinite; }
 .rvw__row--right .rvw__track { animation-direction: reverse; }
 .rvw__set { display: flex; gap: 18px; padding-right: 18px; }
+/* Se puede mover a mano (script.js · dragRow); en vertical, el dedo sigue moviendo la página */
+.rvw__row { cursor: grab; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
+.rvw__row.is-dragging, .rvw__row.is-dragging * { cursor: grabbing; }
+.rvw__row.is-held .rvw__track { animation-play-state: paused; }
 /* Se detiene solo la fila que tiene el puntero (o el foco, con teclado) */
 .rvc.is-out .sky { visibility: hidden; }
 .rvc.is-out .sky span, .rvc.is-out .sky span::before, .rvc.is-out .sky span::after { animation-play-state: paused; }
@@ -1423,7 +1427,7 @@ body {
 @media (max-width: 640px) { .rvf.rvf--view { height: auto; margin: auto 0 0; } }
 @media (prefers-reduced-motion: reduce) {
   .rvw__track { animation: none; }
-  .rvw__row { overflow-x: auto; -webkit-mask: none; mask: none; }
+  .rvw__row { overflow-x: auto; cursor: auto; touch-action: auto; -webkit-mask: none; mask: none; }
   .rvw__set[aria-hidden] { display: none; }
 }
 .rv { display: flex; flex-direction: column; align-items: flex-start; gap: 16px; padding: 28px; background: var(--surface); border: 1px solid var(--border-solid); }

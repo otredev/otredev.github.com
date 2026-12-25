@@ -1370,6 +1370,7 @@ function renderWall(wall, list) {
     track.style.setProperty("--shift", `${-100 / copies}%`)
     track.style.animationDuration = `${Math.round(width / WALL_SPEED)}s`
   })
+  $$(".rvw__row", wall).forEach(dragRow)
   // Fuera de la pantalla no gasta batería
   if ("IntersectionObserver" in window) {
     new IntersectionObserver((seen) => wall.classList.toggle("is-off", !seen[seen.length - 1].isIntersecting)).observe(wall)
@@ -1377,6 +1378,83 @@ function renderWall(wall, list) {
     const cards = new IntersectionObserver((seen) => seen.forEach((e) => e.target.classList.toggle("is-out", !e.isIntersecting)))
     $$(".rvc", wall).forEach((card) => cards.observe(card))
   }
+}
+
+/* Mover una fila a mano: arrastrar (mouse o dedo) o scroll horizontal (trackpad, o Shift + rueda).
+   No sustituye a la animación: adelanta o atrasa su reloj, así sigue sola desde donde la dejas.
+   El scroll vertical sigue siendo el de la página. */
+function dragRow(row) {
+  const track = $(".rvw__track", row)
+  const anim = track.getAnimations ? track.getAnimations()[0] : undefined
+  if (!anim) return // movimiento reducido: la fila ya tiene scroll normal
+  const back = row.classList.contains("rvw__row--right") ? 1 : -1
+  const move = (px) => {
+    const total = anim.effect.getTiming().duration
+    const time = Number(anim.currentTime) + (back * px * total) / track.firstElementChild.getBoundingClientRect().width
+    anim.currentTime = ((time % total) + total) % total
+  }
+  let from = null, last = 0, at = 0, speed = 0, dragging = false, frame = 0, dragged = false
+  const glide = (then) => {
+    const now = performance.now(), ms = Math.min(40, now - then)
+    move(speed * ms)
+    speed *= Math.pow(0.996, ms)
+    frame = Math.abs(speed) > 0.03 ? requestAnimationFrame(() => glide(now)) : 0
+  }
+  const stop = () => {
+    cancelAnimationFrame(frame)
+    frame = 0
+  }
+  row.addEventListener("pointerdown", (e) => {
+    if (!e.isPrimary || e.button) return
+    stop()
+    from = last = e.clientX
+    at = performance.now()
+    speed = 0
+    dragging = dragged = false
+    row.classList.add("is-held")
+  })
+  row.addEventListener("pointermove", (e) => {
+    if (from === null || !e.isPrimary) return
+    if (!dragging) {
+      if (Math.abs(e.clientX - from) < 6) return // aún puede ser un clic
+      dragging = dragged = true
+      last = e.clientX
+      row.setPointerCapture(e.pointerId)
+      row.classList.add("is-dragging")
+    }
+    const now = performance.now(), px = e.clientX - last
+    move(px)
+    speed = speed * 0.6 + (px / Math.max(1, now - at)) * 0.4
+    last = e.clientX
+    at = now
+  })
+  const release = () => {
+    if (from === null) return
+    from = null
+    row.classList.remove("is-held", "is-dragging")
+    if (dragging && performance.now() - at < 80) {
+      speed = Math.max(-3, Math.min(3, speed))
+      glide(performance.now())
+    }
+    dragging = false
+  }
+  row.addEventListener("pointerup", release)
+  row.addEventListener("pointercancel", release)
+  window.addEventListener("pointerup", release)
+  // Soltar tras arrastrar no abre la tarjeta
+  row.addEventListener("click", (e) => {
+    if (!dragged) return
+    dragged = false
+    e.preventDefault()
+    e.stopPropagation()
+  }, true)
+  row.addEventListener("wheel", (e) => {
+    const x = e.shiftKey && !e.deltaX ? e.deltaY : e.deltaX
+    if (e.ctrlKey || !x || (!e.shiftKey && Math.abs(x) <= Math.abs(e.deltaY))) return
+    e.preventDefault()
+    stop()
+    move(-x * (e.deltaMode === 1 ? 32 : 1))
+  }, { passive: false })
 }
 
 /** La reseña entera, con la respuesta y su proyecto. */
