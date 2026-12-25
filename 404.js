@@ -8,12 +8,31 @@
    reducido, un solo cuadro.
    ========================================================= */
 ;(() => {
-  // El enlace al otro idioma guarda la elección (igual que en el resto del sitio)
-  document.querySelectorAll("a[hreflang]").forEach((a) =>
-    a.addEventListener("click", () => {
-      try { localStorage.setItem("otredev-lang", a.hreflang) } catch (e) {}
-    }),
-  )
+  // El otro idioma se pone aquí mismo, sin salir de la página ni reiniciar el agujero negro.
+  // La elección se guarda y se respeta al llegar, igual que en el resto del sitio.
+  const KEY = "otredev-lang"
+  const alt = document.querySelector(".lost__lang")
+  const texts = JSON.parse(document.querySelector("#lostTexts").textContent)
+  function setLang(l) {
+    const other = l === "es" ? "en" : "es", home = l === "es" ? "/es/" : "/"
+    document.documentElement.lang = l
+    document.querySelectorAll("[data-i18n]").forEach((el) => (el.textContent = texts[l][el.dataset.i18n]))
+    document.querySelectorAll(".brand, .lost__main .btn").forEach((a) => (a.href = home))
+    alt.href = other === "es" ? "/es/404" : "/404"
+    alt.hreflang = alt.lang = other
+    alt.textContent = texts[other].name
+    window.dispatchEvent(new Event("resize")) // el texto puede ocupar otra altura
+  }
+  alt.addEventListener("click", (e) => {
+    if (e.ctrlKey || e.metaKey || e.shiftKey) return
+    e.preventDefault()
+    const l = alt.hreflang
+    try { localStorage.setItem(KEY, l) } catch (err) {}
+    setLang(l)
+  })
+  let saved = null
+  try { saved = localStorage.getItem(KEY) } catch (e) {}
+  if (saved !== document.documentElement.lang && Object.hasOwn(texts, saved)) setLang(saved)
 
   const cv = document.querySelector(".lost__fx")
   const hole = document.querySelector(".lost__hole")

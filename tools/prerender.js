@@ -393,6 +393,11 @@ for (const page of Object.keys(PAGES)) {
 }
 
 /* ---------- 404.html y es/404.html (Cloudflare Pages las sirve solas) ---------- */
+const LOST_TEXTS = JSON.stringify(
+  Object.fromEntries(
+    Object.keys(LANGS).map((l) => [l, { name: LANGS[l].name, ...Object.fromEntries(["nf.meta", "nf.title", "nf.text", "nf.home"].map((k) => [k, I18N[l][k]])) }]),
+  ),
+).replace(/</g, "\\u003c")
 for (const l of Object.keys(LANGS)) {
   const other = l === "en" ? "es" : "en"
   write(
@@ -400,9 +405,10 @@ for (const l of Object.keys(LANGS)) {
     bake(read("tools/404-template.html"), l)
       .replace(/PAGELANG/g, l)
       .replace(/HOMEURL/g, `/${LANGS[l].dir}`)
-      .replace(/ALTURL/g, `/${LANGS[other].dir}`)
+      .replace(/ALTURL/g, `/${LANGS[other].dir}404`)
       .replace(/ALTLANG/g, other)
-      .replace(/ALTNAME/g, LANGS[other].name),
+      .replace(/ALTNAME/g, LANGS[other].name)
+      .replace("LOSTTEXTS", () => LOST_TEXTS),
   )
 }
 
