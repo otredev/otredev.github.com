@@ -692,6 +692,7 @@ function setupPortfolio() {
         renderProjects()
         const section = $("#proyectos")
         if (section) section.hidden = !next.length
+        if (publishedReviews.length) showReviews(publishedReviews) // sus enlaces a proyectos
       }
       const modal = $("#projectModal")
       if (!modal || same) return
@@ -1257,7 +1258,7 @@ function reviewCard(r, inProject) {
   const date = new Date(`${String(r.date).slice(0, 10)}T12:00:00`)
   const when = isNaN(date) ? "" : date.toLocaleDateString(lang === "es" ? "es" : "en-US", { month: "long", year: "numeric" })
   const meta = [when, r.origin && t("rv.via").replace("{origin}", () => r.origin)].filter(Boolean).join(" · ")
-  const project = !inProject && r.project && PROJECTS.find((p) => p.id === r.project)
+  const link = !inProject || r.link ? reviewLink(r) : ""
   return `<article class="rv${inProject ? " is-open" : ""}">
     <div class="rv__stars" role="img" aria-label="${escapeHtml(t("rv.stars").replace("{n}", n))}">${[1, 2, 3, 4, 5].map((i) => `<span${i <= n ? ' class="is-on"' : ""}>${STAR}</span>`).join("")}</div>
     <p class="rv__text"${r.lang ? ` lang="${escapeHtml(r.lang)}"` : ""}>${escapeHtml(r.text)}</p>
@@ -1266,7 +1267,7 @@ function reviewCard(r, inProject) {
     <footer class="rv__who">
       <strong>${escapeHtml(r.name)}</strong>
       ${r.company ? `<span>${escapeHtml(r.company)}</span>` : ""}
-      ${project ? `<button type="button" class="rv__link" data-project="${project.id}">${t("rv.project.see").replace("{project}", () => escapeHtml(project.title))}</button>` : ""}
+      ${link}
       <small>${r.verified ? `<em>${t("rv.verified")}</em>${meta ? " · " : ""}` : ""}${escapeHtml(meta)}</small>
     </footer>
   </article>`
@@ -1280,7 +1281,19 @@ function showReviews(list) {
   const section = $("#resenas")
   if (!section || !list.length) return
   section.hidden = false
+  renderAverage(list)
   renderWall($("#reviewList"), list)
+}
+
+/** Media de las publicadas. Dice cuántas son y que son las publicadas: no todas las recibidas. */
+function renderAverage(list) {
+  const el = $("#reviewAverage")
+  if (!el) return
+  const value = list.reduce((sum, r) => sum + Math.min(5, Math.max(1, Number(r.rating) || 5)), 0) / list.length
+  const shown = value.toLocaleString(lang === "es" ? "es" : "en-US", { minimumFractionDigits: 1, maximumFractionDigits: 1 })
+  const row = STAR.repeat(5)
+  el.innerHTML = `<strong>${shown}</strong><span class="rv__avg-stars" role="img" aria-label="${escapeHtml(t("rv.stars").replace("{n}", shown))}"><span>${row}</span><span style="width:${((value / 5) * 100).toFixed(1)}%">${row}</span></span><small>${t(list.length === 1 ? "rv.avg.one" : "rv.avg.many").replace("{n}", list.length)}</small>`
+  el.hidden = false
 }
 
 /* Muro de reseñas: dos filas que avanzan solas, la de arriba hacia la derecha y la de
@@ -1290,15 +1303,28 @@ function showReviews(list) {
 const WALL_COLORS = ["#feca57", "#2f8fe0", "#ff6b6b", "#a1b5fe"]
 const WALL_SPEED = 38 // px por segundo
 
+/** A dónde lleva una reseña: la URL que tenga y, si no, la ficha de su proyecto. "" si a ningún sitio. */
+function reviewLink(r) {
+  const url = webUrl(r.link)
+  if (url) {
+    let host = ""
+    try { host = new URL(url).hostname.replace(/^www\./, "") } catch { return "" }
+    return `<a class="rv__link" href="${escapeHtml(url)}" target="_blank" rel="noopener">${escapeHtml(host)}<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg></a>`
+  }
+  const project = r.project && PROJECTS.find((p) => p.id === r.project)
+  return project ? `<button type="button" class="rv__link" data-project="${project.id}">${t("rv.project.see").replace("{project}", () => escapeHtml(project.title))}</button>` : ""
+}
+
 function wallCard(r, i, color) {
   const n = Math.min(5, Math.max(1, Math.round(Number(r.rating)) || 5))
+  const link = reviewLink(r)
   const who = [r.company && escapeHtml(r.company), r.verified && t("rv.verified")].filter(Boolean).join(" · ")
-  return `<article class="rvc" style="--c:${color}">
+  return `<article class="rvc${link ? " rvc--link" : ""}" style="--c:${color}">
     <div class="rv__stars" role="img" aria-label="${escapeHtml(t("rv.stars").replace("{n}", n))}">${[1, 2, 3, 4, 5].map((k) => `<span${k <= n ? ' class="is-on"' : ""}>${STAR}</span>`).join("")}</div>
     <h3 class="rvc__name">${escapeHtml(r.name)}</h3>
     ${who ? `<p class="rvc__meta">${who}</p>` : ""}
     <p class="rvc__text"${r.lang ? ` lang="${escapeHtml(r.lang)}"` : ""}>${escapeHtml(r.text)}</p>
-    <button type="button" class="rv__read" data-review-view="${i}" aria-label="${escapeHtml(`${t("rv.read")}: ${r.name}`)}">${t("rv.read")}</button>
+    <div class="rvc__foot">${link}<button type="button" class="rv__read" data-review-view="${i}" aria-label="${escapeHtml(`${t("rv.read")}: ${r.name}`)}">${t("rv.read")}</button></div>
   </article>`
 }
 
@@ -1307,15 +1333,15 @@ function renderWall(wall, list) {
   const paint = (items, start) =>
     items.map(([r, i], k) => wallCard(r, i, WALL_COLORS[(start + k + (k && k === items.length - 1 && k % 4 === 0 ? 1 : 0)) % 4]))
   const all = list.map((r, i) => [r, i])
-  wall.addEventListener("click", (e) => {
+  wall.onclick = (e) => {
     const b = e.target.closest("[data-review-view]")
     if (b) viewReview(list[Number(b.dataset.reviewView)])
-  })
+  }
   // "Leer más" solo si la tarjeta no lo enseña todo
   const trim = (root) =>
     $$(".rvc", root).forEach((card) => {
       const p = $(".rvc__text", card), b = $(".rv__read", card), r = list[Number(b.dataset.reviewView)]
-      b.hidden = !(r.reply || r.project || p.scrollHeight > p.clientHeight + 2)
+      b.hidden = !(r.reply || p.scrollHeight > p.clientHeight + 2)
     })
   if (list.length <= 3) {
     wall.className = "rvw rvw--still container"
@@ -1334,7 +1360,7 @@ function renderWall(wall, list) {
     for (let i = 1; i < copies; i++) {
       const copy = set.cloneNode(true)
       copy.setAttribute("aria-hidden", "true")
-      $$("button", copy).forEach((b) => (b.tabIndex = -1))
+      $$("a, button", copy).forEach((b) => (b.tabIndex = -1))
       track.appendChild(copy)
     }
     track.style.setProperty("--shift", `${-100 / copies}%`)

@@ -1319,6 +1319,16 @@ body {
 /* =========================================================
    Reseñas: tarjetas y formulario (usa los campos .ask__*)
    ========================================================= */
+/* Media: dos filas de estrellas, la de color recortada al porcentaje */
+.rv__avg { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 12px; }
+.rv__avg[hidden] { display: none; }
+.rv__avg strong { font-size: 1.5rem; font-weight: 400; line-height: 1; font-variant-numeric: tabular-nums; }
+.rv__avg small { font-size: 0.875rem; color: var(--text-2); }
+.rv__avg-stars { position: relative; display: inline-block; line-height: 0; }
+.rv__avg-stars > span { display: flex; width: max-content; }
+.rv__avg-stars > span + span { position: absolute; left: 0; top: 0; overflow: hidden; }
+.rv__avg-stars svg { flex: none; width: 20px; height: 20px; fill: rgba(255, 255, 255, 0.14); }
+.rv__avg-stars > span + span svg { fill: #feca57; }
 /* Muro: filas que avanzan solas (script.js · renderWall) */
 .rvw { display: grid; gap: 18px; }
 .rvw__row { overflow: hidden; -webkit-mask: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent); mask: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent); }
@@ -1334,17 +1344,25 @@ body {
 /* Como las tarjetas de Proceso, con su mismo fondo y el borde de un solo color (--c) */
 .rvc {
   flex: none; width: min(380px, 82vw); display: flex; flex-direction: column; align-items: flex-start; padding: 32px 28px;
-  background: #18181b; border: 1px solid var(--c);
+  --bw: 1px; background: #18181b; border: var(--bw) solid var(--c); border-color: color-mix(in srgb, var(--c) 42%, transparent);
 }
 .rvc { transition: border-color 0.35s; }
-.rvc::before { inset: -1px; } /* encima de su propio borde */
+.rvc::before { inset: calc(-1 * var(--bw)); } /* encima de su propio borde */
+/* Lo más fino que da cada pantalla: 1 px atenuado en las normales, medio píxel en las de alta densidad */
+@media (min-resolution: 1.5dppx) { .rvc { --bw: 0.5px; border-color: color-mix(in srgb, var(--c) 70%, transparent); } }
 .rvc:hover { border-color: transparent; }
 .rvc .rv__stars { margin-bottom: 28px; }
 .rvc .rv__stars .is-on svg { fill: var(--c); }
 .rvc__name { max-width: 100%; font-size: 1.1875rem; font-weight: 400; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .rvc__meta { max-width: 100%; margin-top: 2px; font-size: 0.8125rem; color: var(--c); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .rvc__text { margin-top: 12px; color: rgba(255, 255, 255, 0.72); font-size: 0.9375rem; line-height: 1.6; overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; }
-.rvc .rv__read { margin-top: auto; padding-top: 14px; font-size: 0.8125rem; color: rgba(255, 255, 255, 0.72); }
+.rvc__foot { margin-top: auto; width: 100%; min-width: 0; padding-top: 14px; display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+.rvc .rv__link { min-width: 0; font-size: 0.8125rem; color: rgba(255, 255, 255, 0.72); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.rvc--link:hover .rv__link { color: var(--text); }
+/* Toda la tarjeta lleva al enlace; "Leer más" queda por encima */
+.rvc--link .rv__link::after { content: ""; position: absolute; inset: 0; z-index: 1; cursor: pointer; }
+.rvc--link .rv__read { position: relative; z-index: 2; }
+.rvc .rv__read { flex: none; margin: 0 0 0 auto; font-size: 0.8125rem; color: rgba(255, 255, 255, 0.72); }
 .rvc .rv__read:hover { color: var(--text); }
 .rvf--view .rv { border: 0; background: none; padding-left: 0; padding-right: 0; padding-bottom: 0; }
 @media (max-width: 640px) { .rvf.rvf--view { height: auto; margin: auto 0 0; } }
@@ -1371,6 +1389,7 @@ body {
 .rv__who em { font-style: normal; color: var(--lavender); }
 .rv__link { justify-self: start; text-align: left; font-size: 0.875rem; color: var(--text-2); text-decoration: underline; text-underline-offset: 3px; }
 .rv__link:hover { color: var(--text); }
+.rv__link .icon { display: inline-block; width: 13px; height: 13px; margin-left: 4px; vertical-align: -2px; }
 /* En la ficha del proyecto */
 .rv__project { display: grid; gap: 12px; margin-bottom: 8px; }
 .rv__project .rv { background: transparent; border-color: var(--line); padding: 22px; gap: 14px; }
