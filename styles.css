@@ -1319,7 +1319,44 @@ body {
 /* =========================================================
    Reseñas: tarjetas y formulario (usa los campos .ask__*)
    ========================================================= */
-.rv__grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr)); gap: 16px; }
+/* Muro: filas que avanzan solas (script.js · renderWall) */
+.rvw { display: grid; gap: 18px; }
+.rvw__row { overflow: hidden; -webkit-mask: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent); mask: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent); }
+.rvw__track { display: flex; width: max-content; animation: rvwMove 60s linear infinite; }
+.rvw__row--right .rvw__track { animation-direction: reverse; }
+.rvw__set { display: flex; gap: 18px; padding-right: 18px; }
+.rvw.is-paused .rvw__track, .rvw.is-off .rvw__track, .rvw:focus-within .rvw__track { animation-play-state: paused; }
+@media (hover: hover) { .rvw:hover .rvw__track { animation-play-state: paused; } }
+@keyframes rvwMove { to { transform: translateX(var(--shift, -50%)); } }
+.rvw--still { grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 390px)); }
+.rvw--still .rvc { width: auto; }
+.rvc {
+  flex: none; width: min(390px, 82vw); display: flex; flex-direction: column; gap: 14px; padding: 24px; border-radius: 16px;
+  background: #1f1f1f; background: color-mix(in srgb, var(--c) 25%, var(--bg));
+}
+.rvc__text { min-height: calc(4 * 1.5em); font-style: italic; line-height: 1.5; color: rgba(255, 255, 255, 0.9); overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; }
+.rvc__who { margin-top: auto; display: flex; align-items: center; gap: 12px; }
+.rvc__face { flex: none; width: 46px; height: 46px; border-radius: 50%; display: grid; place-items: center; background: var(--c); color: #121212; font-weight: 500; letter-spacing: 0.02em; }
+.rvc__id { flex: 1; min-width: 0; display: grid; gap: 2px; }
+.rvc__id strong { font-size: 1.0625rem; font-weight: 500; font-style: italic; }
+.rvc__id strong, .rvc__id small { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.rvc__id small { font-size: 0.8125rem; color: rgba(255, 255, 255, 0.66); }
+.rvc__id em { font-style: normal; }
+.rvc .rv__read { flex: none; margin: 0; font-size: 0.8125rem; color: rgba(255, 255, 255, 0.72); }
+.rvc .rv__read:hover { color: var(--text); }
+.rvw__pause { margin-top: 18px; width: 36px; height: 36px; display: grid; place-items: center; border: 1px solid var(--line); color: var(--text-2); }
+.rvw__pause[hidden] { display: none; }
+.rvw__pause:hover { color: var(--text); }
+.rvw__pause .i-play, .rvw__pause.is-paused .i-pause { display: none; }
+.rvw__pause.is-paused .i-play { display: inline; }
+.rvf--view .rv { border: 0; background: none; padding-left: 0; padding-right: 0; padding-bottom: 0; }
+@media (max-width: 640px) { .rvf.rvf--view { height: auto; margin: auto 0 0; } }
+@media (prefers-reduced-motion: reduce) {
+  .rvw__track { animation: none; }
+  .rvw__row { overflow-x: auto; -webkit-mask: none; mask: none; }
+  .rvw__set[aria-hidden] { display: none; }
+  .rvw__pause { display: none; }
+}
 .rv { display: flex; flex-direction: column; align-items: flex-start; gap: 16px; padding: 28px; background: var(--surface); border: 1px solid var(--border-solid); }
 .rv__stars { display: flex; gap: 3px; }
 .rv__stars svg { width: 16px; height: 16px; fill: rgba(255, 255, 255, 0.14); }
@@ -1338,7 +1375,6 @@ body {
 .rv__who em { font-style: normal; color: var(--lavender); }
 .rv__link { justify-self: start; text-align: left; font-size: 0.875rem; color: var(--text-2); text-decoration: underline; text-underline-offset: 3px; }
 .rv__link:hover { color: var(--text); }
-.rv__more { margin-top: 24px; }
 /* En la ficha del proyecto */
 .rv__project { display: grid; gap: 12px; margin-bottom: 8px; }
 .rv__project .rv { background: transparent; border-color: var(--line); padding: 22px; gap: 14px; }

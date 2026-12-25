@@ -1243,7 +1243,6 @@ function setupReferForm() {
    [data-review] o llegando con ?review, y la reseña queda por revisar.
    --------------------------------------------------------- */
 const STAR = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 2.6 2.9 5.9 6.5.9-4.7 4.6 1.1 6.5-5.8-3.1-5.8 3.1 1.1-6.5L2.6 9.4l6.5-.9z"/></svg>'
-const REVIEWS_SHOWN = 6
 let publishedReviews = []
 
 /** Reseñas de un proyecto, para su ficha (enteras, sin "Leer más"). */
@@ -1280,20 +1279,93 @@ function showReviews(list) {
   if (modal && !modal.hidden && modal.dataset.id && projectReviews(modal.dataset.id)) fillModal(modal.dataset.id)
   const section = $("#resenas")
   if (!section || !list.length) return
-  const grid = $("#reviewList"), more = $("#reviewMore")
-  const render = (n) => {
-    grid.innerHTML = list.slice(0, n).map((r) => reviewCard(r)).join("")
-    more.hidden = n >= list.length
-    // "Leer más" solo en las que no caben
-    $$(".rv", grid).forEach((card) => {
-      const p = $(".rv__text", card), b = $(".rv__read", card)
-      b.hidden = p.scrollHeight <= p.clientHeight + 2
-      b.addEventListener("click", () => (b.textContent = t(card.classList.toggle("is-open") ? "rv.less" : "rv.read")))
-    })
-  }
   section.hidden = false
-  render(REVIEWS_SHOWN)
-  more.addEventListener("click", () => render(list.length))
+  renderWall($("#reviewList"), list)
+}
+
+/* Muro de reseñas: dos filas que avanzan solas, la de arriba hacia la derecha y la de
+   abajo hacia la izquierda. Con pocas no da para dos filas sin que se note la repetición:
+   hasta 3 quedan quietas y con 4 o 5 hay una sola fila. */
+const WALL_COLORS = ["#ff6b6b", "#feca57", "#a1b5fe", "#2f8fe0", "#caccfd"]
+const WALL_SPEED = 38 // px por segundo
+
+function wallCard(r, i) {
+  const initials = String(r.name).trim().split(/\s+/).slice(0, 2).map((w) => [...w][0]).join("").toUpperCase()
+  const n = Math.min(5, Math.max(1, Math.round(Number(r.rating)) || 5))
+  return `<article class="rvc" style="--c:${WALL_COLORS[i % WALL_COLORS.length]}">
+    <div class="rv__stars" role="img" aria-label="${escapeHtml(t("rv.stars").replace("{n}", n))}">${[1, 2, 3, 4, 5].map((k) => `<span${k <= n ? ' class="is-on"' : ""}>${STAR}</span>`).join("")}</div>
+    <p class="rvc__text"${r.lang ? ` lang="${escapeHtml(r.lang)}"` : ""}>${escapeHtml(r.text)}</p>
+    <footer class="rvc__who">
+      <span class="rvc__face" aria-hidden="true">${escapeHtml(initials)}</span>
+      <span class="rvc__id"><strong>${escapeHtml(r.name)}</strong><small>${[r.company && escapeHtml(r.company), r.verified && `<em>${t("rv.verified")}</em>`].filter(Boolean).join(" · ")}</small></span>
+      <button type="button" class="rv__read" data-review-view="${i}" aria-label="${escapeHtml(`${t("rv.read")}: ${r.name}`)}">${t("rv.read")}</button>
+    </footer>
+  </article>`
+}
+
+function renderWall(wall, list) {
+  const cards = list.map(wallCard)
+  const pause = $("#reviewPause")
+  wall.addEventListener("click", (e) => {
+    const b = e.target.closest("[data-review-view]")
+    if (b) viewReview(list[Number(b.dataset.reviewView)])
+  })
+  // "Leer más" solo si la tarjeta no lo enseña todo
+  const trim = (root) =>
+    $$(".rvc", root).forEach((card) => {
+      const p = $(".rvc__text", card), b = $(".rv__read", card), r = list[Number(b.dataset.reviewView)]
+      b.hidden = !(r.reply || r.project || p.scrollHeight > p.clientHeight + 2)
+    })
+  if (list.length <= 3) {
+    wall.className = "rvw rvw--still container"
+    wall.innerHTML = cards.join("")
+    return trim(wall)
+  }
+  const rows = list.length < 6 ? [cards] : [cards.filter((_, i) => i % 2 === 0), cards.filter((_, i) => i % 2)]
+  wall.className = "rvw"
+  wall.innerHTML = rows.map((row, i) => `<div class="rvw__row${i ? "" : " rvw__row--right"}"><div class="rvw__track"><div class="rvw__set">${row.join("")}</div></div></div>`).join("")
+  trim(wall)
+  // Se copia cada fila hasta llenar cualquier pantalla; avanza justo una copia y vuelve a empezar sin salto.
+  $$(".rvw__track", wall).forEach((track) => {
+    const set = track.firstElementChild
+    const width = set.getBoundingClientRect().width
+    const copies = Math.ceil(Math.max(window.innerWidth, 2560) / width) + 1
+    for (let i = 1; i < copies; i++) {
+      const copy = set.cloneNode(true)
+      copy.setAttribute("aria-hidden", "true")
+      $$("button", copy).forEach((b) => (b.tabIndex = -1))
+      track.appendChild(copy)
+    }
+    track.style.setProperty("--shift", `${-100 / copies}%`)
+    track.style.animationDuration = `${Math.round(width / WALL_SPEED)}s`
+  })
+  // Fuera de la pantalla no gasta batería
+  if ("IntersectionObserver" in window) new IntersectionObserver(([e]) => wall.classList.toggle("is-off", !e.isIntersecting)).observe(wall)
+  pause.hidden = false
+  pause.addEventListener("click", () => {
+    const paused = wall.classList.toggle("is-paused")
+    pause.classList.toggle("is-paused", paused)
+    pause.setAttribute("aria-label", t(paused ? "rv.play" : "rv.pause"))
+  })
+}
+
+/** La reseña entera, con la respuesta y su proyecto. */
+function viewReview(r) {
+  if (!r) return
+  const el = document.createElement("dialog")
+  el.className = "rvf rvf--view"
+  el.setAttribute("aria-label", r.name)
+  el.innerHTML = `<button type="button" class="ask__close" data-rv-close aria-label="${t("ask.close")}">${CLOSE_ICON}</button>${reviewCard(r).replace('class="rv"', 'class="rv is-open"')}`
+  document.body.appendChild(el)
+  el.addEventListener("close", () => {
+    document.body.style.overflow = ""
+    el.remove()
+  })
+  el.addEventListener("click", (e) => {
+    if (e.target === el || e.target.closest("[data-rv-close], [data-project]")) el.close()
+  })
+  document.body.style.overflow = "hidden"
+  el.showModal()
 }
 
 function openReview() {

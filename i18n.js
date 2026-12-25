@@ -12,7 +12,8 @@ const I18N = {
 
     "rv.title": "What clients say",
     "rv.leave": "Leave a review",
-    "rv.more": "Show all reviews",
+    "rv.pause": "Pause the reviews",
+    "rv.play": "Resume the reviews",
     "rv.read": "Read more",
     "rv.less": "Show less",
     "rv.verified": "Verified client",
@@ -339,7 +340,8 @@ const I18N = {
 
     "rv.title": "Lo que dicen los clientes",
     "rv.leave": "Dejar una reseña",
-    "rv.more": "Ver todas las reseñas",
+    "rv.pause": "Pausar las reseñas",
+    "rv.play": "Reanudar las reseñas",
     "rv.read": "Leer más",
     "rv.less": "Ver menos",
     "rv.verified": "Cliente verificado",
