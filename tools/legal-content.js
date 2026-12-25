@@ -22,6 +22,7 @@ const LEGAL = {
 <ul>
   <li><strong>Contact form:</strong> your name, email, phone number (optional), the kind of project you need and your message, plus the page you wrote from, the language of the Site and, if you arrived through a referral link, the referral code. We also record that you accepted this policy: its version and the date and time.</li>
   <li><strong>Referral program application:</strong> your name, email, phone number (optional) and your message. We also record that you accepted this policy and the program terms: their versions and the date and time.</li>
+  <li><strong>Reviews:</strong> if you leave one, your name, email, business or role (optional), rating and text, and your acceptance of this policy. If we publish it, <strong>anyone can see your name, business, rating, text, date and the project it is about</strong>. If you are a client, you can also leave it from your private portal. Your email is never published: we only use it to confirm that you are a client. You can ask us to remove your review at any time.</li>
   <li><strong>Conversations:</strong> anything you send us by WhatsApp, email or LinkedIn.</li>
 </ul>
 <h3>Information collected automatically</h3>
@@ -78,6 +79,7 @@ const LEGAL = {
 <ul>
   <li><strong>Formulario de contacto:</strong> tu nombre, email, teléfono (opcional), el tipo de proyecto que necesitas y tu mensaje, además de la página desde la que escribes, el idioma del Sitio y, si llegaste con un enlace de referido, su código. También registramos que aceptaste esta política: su versión y la fecha y hora.</li>
   <li><strong>Solicitud del programa de referidos:</strong> tu nombre, email, teléfono (opcional) y tu mensaje. También registramos que aceptaste esta política y las condiciones del programa: sus versiones y la fecha y hora.</li>
+  <li><strong>Reseñas:</strong> si dejas una, tu nombre, email, negocio o cargo (opcional), valoración y texto, y tu aceptación de esta política. Si la publicamos, <strong>cualquiera puede ver tu nombre, negocio, valoración, texto, fecha y el proyecto al que se refiere</strong>. Si eres cliente, también puedes dejarla desde tu portal privado. Tu email nunca se publica: solo lo usamos para confirmar que eres cliente. Puedes pedirnos que quitemos tu reseña en cualquier momento.</li>
   <li><strong>Conversaciones:</strong> lo que nos envíes por WhatsApp, email o LinkedIn.</li>
 </ul>
 <h3>Datos que se recogen automáticamente</h3>

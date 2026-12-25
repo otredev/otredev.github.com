@@ -24,7 +24,10 @@ const CONFIG = {
 }
 
 /* ---------------------------------------------------------
-   2. PROYECTOS — agrega, quita o edita proyectos aquí.
+   2. PROYECTOS — se administran en el dashboard (Portafolio).
+   Esta lista es el respaldo: lo que leen los buscadores y lo que se ve si
+   el portal no responde. No la edites a mano: ponla al día con
+     node tools/prerender.js --sync
    kind:      "client" (para un cliente) | "personal"
    category:  "client" | "app" | "other"   (filtros del portafolio)
    image:     captura en img/projects/ o URL (opcional)
@@ -34,9 +37,8 @@ const CONFIG = {
    url / repo: enlace en vivo / código (opcionales)
    Los textos van en { en: "...", es: "..." }
    --------------------------------------------------------- */
-// Orden del portafolio: primero los proyectos de clientes, luego los propios,
-// las demos (sitios de ejemplo) y, al final, juegos y otros.
-const PROJECTS = [
+/*projects*/
+let PROJECTS = [
   {
     id: "lindav",
     title: "Linda V Beauty Salon",
@@ -433,6 +435,7 @@ const PROJECTS = [
     repo: "https://github.com/otredev/Jump",
   }
 ]
+/*/projects*/
 
 /* ---------------------------------------------------------
    3. Idioma
@@ -462,7 +465,7 @@ function loadLang() {
   } catch (e) {}
   // Si el visitante eligió otro idioma antes, lo llevamos a esa versión
   if (saved && saved !== PAGE_LANG && I18N[saved] && altHref(saved)) {
-    location.replace(altHref(saved) + location.hash)
+    location.replace(altHref(saved) + location.search + location.hash)
   }
   return I18N[PAGE_LANG] ? PAGE_LANG : CONFIG.defaultLang
 }
@@ -548,9 +551,12 @@ function mockup(p) {
   return `<div class="mock" style="${style}" aria-hidden="true">${layouts[p.layout] || layouts.site}</div>`
 }
 
+/** Texto de un proyecto listo para el HTML. */
+const hx = (v) => escapeHtml(tx(v))
+
 function thumb(p) {
   const img = p.image
-    ? `<img src="${asset(p.image)}" alt="${p.title} · ${tx(p.type)}" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">`
+    ? `<img src="${escapeHtml(asset(p.image))}" alt="${escapeHtml(p.title)} · ${hx(p.type)}" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">`
     : ""
   return `${mockup(p)}${img}`
 }
@@ -558,15 +564,15 @@ function thumb(p) {
 function projectCard(p) {
   return `
     <article class="project reveal" data-category="${p.category}">
-      <button class="project__open" data-project="${p.id}" aria-label="${p.title}">
+      <button class="project__open" data-project="${p.id}" aria-label="${escapeHtml(p.title)}">
         <div class="project__thumb">
           ${thumb(p)}
           <span class="project__badge project__badge--${p.kind}">${t("proj." + p.kind)}</span>
         </div>
         <div class="project__body">
-          <span class="project__type">${tx(p.type)}</span>
-          <h3>${p.title}</h3>
-          <p>${tx(p.summary)}</p>
+          <span class="project__type">${hx(p.type)}</span>
+          <h3>${escapeHtml(p.title)}</h3>
+          <p>${hx(p.summary)}</p>
           <span class="project__more">${t("proj.more")} ${ARROW}</span>
         </div>
       </button>
@@ -577,13 +583,13 @@ function projectCard(p) {
 function paperCard(p) {
   return `
     <article class="paper reveal">
-      <button class="paper__open" data-project="${p.id}" aria-label="${p.title}">
+      <button class="paper__open" data-project="${p.id}" aria-label="${escapeHtml(p.title)}">
         <span class="paper__meta">
           <span class="paper__kind paper__kind--${p.kind}">${t("proj." + p.kind)}</span>
-          <span>${tx(p.type)}</span>
+          <span>${hx(p.type)}</span>
         </span>
-        <h3>${p.title}</h3>
-        <p>${tx(p.summary)}</p>
+        <h3>${escapeHtml(p.title)}</h3>
+        <p>${hx(p.summary)}</p>
         <span class="paper__more">${t("proj.more")} ${ARROW}</span>
       </button>
     </article>`
@@ -595,9 +601,9 @@ function galleryCard(p) {
   return `
     <li class="pg__item">
       <button type="button" data-project="${p.id}" data-pass="${p.id}">
-        <h3>${p.title}</h3>
-        <span>${t("proj." + p.kind)} · ${tx(p.type)}</span>
-        <p>${tx(p.summary)}</p>
+        <h3>${escapeHtml(p.title)}</h3>
+        <span>${t("proj." + p.kind)} · ${hx(p.type)}</span>
+        <p>${hx(p.summary)}</p>
       </button>
     </li>`
 }
@@ -647,6 +653,55 @@ function setupFilters() {
   })
 }
 
+/* Portafolio del dashboard: si ya publicaste alguno, sustituye a los de este archivo. */
+const text2 = (v) => ({ en: String((v && v.en) || ""), es: String((v && v.es) || (v && v.en) || "") })
+const webUrl = (v) => (/^https?:\/\//i.test(v || "") ? String(v) : "")
+const hexColor = (v, or) => (/^#[0-9a-f]{6}$/i.test(v || "") ? v : or)
+
+function cleanProject(p) {
+  const colors = Array.isArray(p.colors) ? p.colors : []
+  return {
+    id: p.id,
+    title: String(p.title || ""),
+    kind: ["client", "personal", "demo"].includes(p.kind) ? p.kind : "personal",
+    category: ["client", "app", "demo", "other"].includes(p.category) ? p.category : "other",
+    image: p.image ? String(p.image) : "",
+    layout: String(p.layout || "site"),
+    colors: [hexColor(colors[0], "#8b7bff"), hexColor(colors[1], "#22d3ee")],
+    featured: Boolean(p.featured),
+    type: text2(p.type),
+    summary: text2(p.summary),
+    challenge: text2(p.challenge),
+    solution: text2(p.solution),
+    technologies: (Array.isArray(p.technologies) ? p.technologies : []).map(String),
+    url: webUrl(p.url),
+    repo: webUrl(p.repo),
+  }
+}
+
+function setupPortfolio() {
+  if (!CONFIG.portalUrl || !($("#projectsGrid") || $("#featuredProjects"))) return
+  fetch(`${CONFIG.portalUrl.replace(/\/+$/, "")}/w/portfolio`)
+    .then((res) => (res.ok ? res.json() : {}))
+    .then(({ projects }) => {
+      if (!Array.isArray(projects)) return // aún no se ha publicado desde el dashboard
+      const next = projects.filter((p) => p && /^[a-z0-9][a-z0-9-]*$/.test(p.id)).map(cleanProject)
+      const same = JSON.stringify(next) === JSON.stringify(PROJECTS.map(cleanProject))
+      if (!same) {
+        PROJECTS = next
+        renderProjects()
+        const section = $("#proyectos")
+        if (section) section.hidden = !next.length
+      }
+      const modal = $("#projectModal")
+      if (!modal || same) return
+      // La ficha abierta se pone al día, o se cierra si el proyecto ya no está.
+      if (!modal.hidden) PROJECTS.some((p) => p.id === modal.dataset.id) ? fillModal(modal.dataset.id) : closeProject()
+      else if (location.hash) openProject(decodeURIComponent(location.hash.slice(1)))
+    })
+    .catch(() => {})
+}
+
 /* ---------------------------------------------------------
    6. Modal de proyecto (en inicio lleva al portafolio)
    --------------------------------------------------------- */
@@ -658,17 +713,18 @@ function fillModal(id) {
   $("#modalBody").innerHTML = `
     <div class="modal__thumb">${thumb(p)}</div>
     <div class="modal__content">
-      <span class="project__type">${tx(p.type)} · ${t("proj." + p.kind)}</span>
-      <h2 id="modalTitle">${p.title}</h2>
+      <span class="project__type">${hx(p.type)} · ${t("proj." + p.kind)}</span>
+      <h2 id="modalTitle">${escapeHtml(p.title)}</h2>
       <div class="modal__cols">
-        <div><h4>${t("modal.challenge")}</h4><p>${tx(p.challenge)}</p></div>
-        <div><h4>${t("modal.solution")}</h4><p>${tx(p.solution)}</p></div>
+        ${tx(p.challenge) ? `<div><h4>${t("modal.challenge")}</h4><p>${hx(p.challenge)}</p></div>` : ""}
+        ${tx(p.solution) ? `<div><h4>${t("modal.solution")}</h4><p>${hx(p.solution)}</p></div>` : ""}
       </div>
-      <h4>${t("modal.tech")}</h4>
-      <div class="tags">${p.technologies.map((x) => `<span>${x}</span>`).join("")}</div>
+      ${p.technologies.length ? `<h4>${t("modal.tech")}</h4>
+      <div class="tags">${p.technologies.map((x) => `<span>${escapeHtml(x)}</span>`).join("")}</div>` : ""}
+      ${projectReviews(id)}
       <div class="modal__actions">
-        ${p.url ? `<a href="${p.url}" class="btn btn--ghost" target="_blank" rel="noopener">${t("modal.live")} ${EXT}</a>` : ""}
-        ${p.repo ? `<a href="${p.repo}" class="btn btn--ghost" target="_blank" rel="noopener">${t("modal.code")} ${EXT}</a>` : ""}
+        ${p.url ? `<a href="${escapeHtml(p.url)}" class="btn btn--ghost" target="_blank" rel="noopener">${t("modal.live")} ${EXT}</a>` : ""}
+        ${p.repo ? `<a href="${escapeHtml(p.repo)}" class="btn btn--ghost" target="_blank" rel="noopener">${t("modal.code")} ${EXT}</a>` : ""}
         <button type="button" class="btn btn--primary" data-ask>${t("modal.want")} ${ARROW}</button>
       </div>
     </div>`
@@ -1178,6 +1234,191 @@ function setupReferForm() {
       status.innerHTML = `${escapeHtml(t("ref.err"))} <a href="${waLink(text)}" target="_blank" rel="noopener">${t("ref.err.wa")}</a>`
     }
   })
+}
+
+/* ---------------------------------------------------------
+   7b-3. Reseñas
+   Las publicadas (las que apruebas en el dashboard) se piden al portal;
+   sin ninguna, la sección no se muestra. El formulario se abre con
+   [data-review] o llegando con ?review, y la reseña queda por revisar.
+   --------------------------------------------------------- */
+const STAR = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 2.6 2.9 5.9 6.5.9-4.7 4.6 1.1 6.5-5.8-3.1-5.8 3.1 1.1-6.5L2.6 9.4l6.5-.9z"/></svg>'
+const REVIEWS_SHOWN = 6
+let publishedReviews = []
+
+/** Reseñas de un proyecto, para su ficha (enteras, sin "Leer más"). */
+function projectReviews(id) {
+  const list = publishedReviews.filter((r) => r.project === id)
+  if (!list.length) return ""
+  return `<h4>${t(list.length > 1 ? "rv.project.many" : "rv.project.one")}</h4><div class="rv__project">${list.map((r) => reviewCard(r, true)).join("")}</div>`
+}
+
+function reviewCard(r, inProject) {
+  const n = Math.min(5, Math.max(1, Math.round(Number(r.rating)) || 5))
+  const date = new Date(`${String(r.date).slice(0, 10)}T12:00:00`)
+  const when = isNaN(date) ? "" : date.toLocaleDateString(lang === "es" ? "es" : "en-US", { month: "long", year: "numeric" })
+  const meta = [when, r.origin && t("rv.via").replace("{origin}", () => r.origin)].filter(Boolean).join(" · ")
+  const project = !inProject && r.project && PROJECTS.find((p) => p.id === r.project)
+  return `<article class="rv${inProject ? " is-open" : ""}">
+    <div class="rv__stars" role="img" aria-label="${escapeHtml(t("rv.stars").replace("{n}", n))}">${[1, 2, 3, 4, 5].map((i) => `<span${i <= n ? ' class="is-on"' : ""}>${STAR}</span>`).join("")}</div>
+    <p class="rv__text"${r.lang ? ` lang="${escapeHtml(r.lang)}"` : ""}>${escapeHtml(r.text)}</p>
+    <button type="button" class="rv__read" hidden>${t("rv.read")}</button>
+    ${r.reply ? `<div class="rv__reply"><span>${t("rv.reply")}</span><p>${escapeHtml(r.reply)}</p></div>` : ""}
+    <footer class="rv__who">
+      <strong>${escapeHtml(r.name)}</strong>
+      ${r.company ? `<span>${escapeHtml(r.company)}</span>` : ""}
+      ${project ? `<button type="button" class="rv__link" data-project="${project.id}">${t("rv.project.see").replace("{project}", () => escapeHtml(project.title))}</button>` : ""}
+      <small>${r.verified ? `<em>${t("rv.verified")}</em>${meta ? " · " : ""}` : ""}${escapeHtml(meta)}</small>
+    </footer>
+  </article>`
+}
+
+function showReviews(list) {
+  publishedReviews = list
+  // Si ya hay una ficha abierta, se le añaden.
+  const modal = $("#projectModal")
+  if (modal && !modal.hidden && modal.dataset.id && projectReviews(modal.dataset.id)) fillModal(modal.dataset.id)
+  const section = $("#resenas")
+  if (!section || !list.length) return
+  const grid = $("#reviewList"), more = $("#reviewMore")
+  const render = (n) => {
+    grid.innerHTML = list.slice(0, n).map((r) => reviewCard(r)).join("")
+    more.hidden = n >= list.length
+    // "Leer más" solo en las que no caben
+    $$(".rv", grid).forEach((card) => {
+      const p = $(".rv__text", card), b = $(".rv__read", card)
+      b.hidden = p.scrollHeight <= p.clientHeight + 2
+      b.addEventListener("click", () => (b.textContent = t(card.classList.toggle("is-open") ? "rv.less" : "rv.read")))
+    })
+  }
+  section.hidden = false
+  render(REVIEWS_SHOWN)
+  more.addEventListener("click", () => render(list.length))
+}
+
+function openReview() {
+  let el = $("#reviewForm")
+  if (!el) {
+    el = document.createElement("dialog")
+    el.id = "reviewForm"
+    el.className = "rvf"
+    el.setAttribute("aria-labelledby", "reviewTitle")
+    document.body.appendChild(el)
+    el.addEventListener("close", () => (document.body.style.overflow = ""))
+    el.addEventListener("click", (e) => {
+      if (e.target === el || e.target.closest("[data-rv-close]")) el.close()
+    })
+  }
+  if (el.open) return
+  if (!$("form", el)) buildReview(el) // tras enviar una, vuelve a empezar; si no, conserva lo escrito
+  document.body.style.overflow = "hidden"
+  el.showModal()
+}
+
+function buildReview(el) {
+  const req = '<i class="ask__req" aria-hidden="true">*</i>'
+  const error = (k) => `<em class="ask__error" data-error="${k}"></em>`
+  const close = `<button type="button" class="ask__close" data-rv-close aria-label="${t("ask.close")}">${CLOSE_ICON}</button>`
+  el.innerHTML = `${close}
+    <form class="ask__form" novalidate>
+      <header class="ask__head">
+        <h2 class="ask__title" id="reviewTitle">${t("rv.f.title")}</h2>
+        <p class="ask__sub">${t("rv.f.sub")}</p>
+      </header>
+      <fieldset class="ask__field rvf__rating">
+        <legend>${t("rv.f.rating")}${req}</legend>
+        <div class="rvf__stars">${[1, 2, 3, 4, 5].map((n) => `<label><input type="radio" name="rating" value="${n}" aria-label="${t("rv.stars").replace("{n}", n)}">${STAR}</label>`).join("")}</div>
+        ${error("rating")}
+      </fieldset>
+      <div class="ask__row">
+        <label class="ask__field"><span>${t("ask.f.name")}${req}</span>
+          <input class="ask__input" name="name" type="text" autocomplete="name" maxlength="120" placeholder="${t("ask.name.ph")}" required>${error("name")}</label>
+        <label class="ask__field"><span>${t("rv.f.company")}</span>
+          <input class="ask__input" name="company" type="text" autocomplete="organization" maxlength="120" placeholder="${t("rv.f.company.ph")}"></label>
+      </div>
+      <label class="ask__field"><span>${t("ask.f.email")}${req}</span>
+        <input class="ask__input" name="email" type="email" inputmode="email" autocomplete="email" maxlength="200" placeholder="${t("ask.email.ph")}" required>${error("email")}
+        <small class="ask__note">${t("rv.f.email.note")}</small></label>
+      <label class="ask__field"><span>${t("rv.f.text")}${req}</span>
+        <textarea class="ask__input" name="text" rows="4" maxlength="1500" placeholder="${t("rv.f.text.ph")}" required></textarea>${error("text")}</label>
+      <label class="refer__hp" aria-hidden="true">Website <input name="website" type="text" tabindex="-1" autocomplete="off"></label>
+      <div class="ask__field">
+        <label class="ask__check"><input name="accept" type="checkbox" required><span>${t("rv.f.accept")}${req}</span></label>${error("accept")}
+      </div>
+      <footer class="ask__foot">
+        <p class="ask__status" role="status" aria-live="polite"></p>
+        <button type="submit" class="btn btn--primary">${t("rv.f.send")} ${ARROW}</button>
+      </footer>
+    </form>`
+  const form = $("form", el), f = form.elements, status = $(".ask__status", form)
+  const show = (name, key) => {
+    $(`[data-error="${name}"]`, form).textContent = key ? t(key) : ""
+    if (f[name].classList) f[name].classList.toggle("has-error", Boolean(key))
+  }
+  form.addEventListener("input", (e) => {
+    const name = e.target.name
+    if ($(`[data-error="${name}"]`, form)) show(name, "")
+    if (name === "rating") $$(".rvf__stars label", form).forEach((l, i) => l.classList.toggle("is-on", i < Number(f.rating.value)))
+  })
+  form.addEventListener("submit", async (e) => {
+    e.preventDefault()
+    const data = {
+      rating: Number(f.rating.value),
+      name: f.name.value.trim(),
+      company: f.company.value.trim(),
+      email: f.email.value.trim(),
+      text: f.text.value.trim(),
+      website: f.website.value,
+      privacy: CONFIG.privacyVersion,
+      lang,
+    }
+    const errors = {
+      rating: !data.rating && "rv.err.rating",
+      name: data.name.length < 2 && "ask.err.required",
+      email: !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(data.email) && "ask.err.email",
+      text: data.text.length < 10 && "rv.err.text",
+      accept: !f.accept.checked && "rv.err.accept",
+    }
+    for (const k in errors) show(k, errors[k])
+    const first = Object.keys(errors).find((k) => errors[k])
+    if (first) return (first === "rating" ? f.rating[0] : f[first]).focus()
+    const btn = $("button[type=submit]", form)
+    btn.disabled = true
+    status.textContent = t("ask.sending")
+    try {
+      await portalPost("/w/review", data)
+      el.innerHTML = `${close}<div class="ask__done">
+        <span class="ask__ok" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg></span>
+        <h2 class="ask__title" id="reviewTitle">${t("rv.done.t")}</h2>
+        <p class="ask__sub">${t("rv.done.p")}</p>
+        <button type="button" class="btn btn--primary" data-rv-close>${t("ask.finish")}</button>
+      </div>`
+      $(".ask__done .btn", el).focus()
+    } catch (err) {
+      btn.disabled = false
+      if (err && err.status === 429) return (status.textContent = t("rv.err.limit"))
+      const text = [t("rv.wa.hello"), "", `${"★".repeat(data.rating)} (${data.rating}/5)`, data.text, "", [data.name, data.company].filter(Boolean).join(" · ")].join("\n")
+      status.innerHTML = `${escapeHtml(t("rv.err.send"))} <a href="${escapeHtml(waLink(text))}" target="_blank" rel="noopener">${t("ask.err.wa")}</a>`
+    }
+  })
+}
+
+function setupReviews() {
+  document.addEventListener("click", (e) => {
+    if (e.target.closest("[data-review]")) openReview()
+  })
+  if (new URLSearchParams(location.search).has("review"))
+    setTimeout(() => {
+      const url = new URL(location.href)
+      url.searchParams.delete("review")
+      history.replaceState(history.state, "", url.pathname + url.search + url.hash)
+      openReview()
+    }, 400)
+  if (!CONFIG.portalUrl || !($("#resenas") || $("#projectModal"))) return
+  fetch(`${CONFIG.portalUrl.replace(/\/+$/, "")}/w/reviews`)
+    .then((res) => (res.ok ? res.json() : { reviews: [] }))
+    .then((d) => showReviews(Array.isArray(d.reviews) ? d.reviews : []))
+    .catch(() => {})
 }
 
 /* ---------------------------------------------------------
@@ -2409,9 +2650,11 @@ document.addEventListener("DOMContentLoaded", () => {
   setupContactLinks()
   setupAsk()
   setupReferForm()
+  setupReviews()
   setupNav()
   applyLang(loadLang()) // también dibuja los proyectos
   setupModal()
+  setupPortfolio()
   setupFields()
   setupOrbit()
   setupLens()

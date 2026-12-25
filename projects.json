@@ -1,0 +1,603 @@
+[
+  {
+    "id": "lindav",
+    "title": "Linda V Beauty Salon",
+    "kind": "client",
+    "category": "client",
+    "image": "img/projects/lindav.jpg",
+    "layout": "site",
+    "colors": [
+      "#503e66",
+      "#efe3ee"
+    ],
+    "featured": true,
+    "type": {
+      "en": "Web app · Online booking",
+      "es": "App web · Reservas en línea"
+    },
+    "summary": {
+      "en": "Website with online booking and an admin panel for a beauty salon in Valledupar, Colombia: clients pick the service, the stylist and the time, and the appointment is confirmed instantly.",
+      "es": "Sitio web con reservas en línea y panel de administración para un salón de belleza en Valledupar, Colombia: la clienta elige el servicio, la profesional y la hora, y la cita queda confirmada al instante."
+    },
+    "challenge": {
+      "en": "The salon took every appointment by phone and WhatsApp, which meant double bookings, forgotten appointments and hours spent answering messages instead of serving clients.",
+      "es": "El salón tomaba cada cita por teléfono y WhatsApp, lo que causaba citas cruzadas, olvidos y horas respondiendo mensajes en vez de atender a las clientas."
+    },
+    "solution": {
+      "en": "A single Cloudflare Worker serves the React site and the Hono API on D1. Clients book several services in one appointment, then reschedule or cancel from their own link and get push reminders a day and two hours before. A database trigger rejects any overlapping appointment for the same stylist, even when two requests arrive at once, and repeated submissions return the same booking. The admin panel covers the agenda, team, services, clients, messages and the site's content, with two permission levels (stylists don't see phone numbers or the client list) and an audit log. Everything is stored in UTC and shown in Bogotá time, consent is kept as a versioned history, and daily backups go to R2 with an automated restore test.",
+      "es": "Un solo Worker de Cloudflare sirve la web en React y la API en Hono sobre D1. La clienta reserva varios servicios en una misma cita, la cambia o cancela desde su propio enlace y recibe recordatorios push un día y dos horas antes. Un disparador en la base de datos rechaza cualquier cita que se cruce con otra de la misma profesional, aunque lleguen al mismo tiempo, y un envío repetido devuelve la misma reserva. El panel cubre la agenda, el equipo, los servicios, las clientas, los mensajes y el contenido del sitio, con dos niveles de permiso (las profesionales no ven celulares ni la lista de clientas) y registro de acciones. Todo se guarda en UTC y se muestra en hora de Bogotá, el consentimiento queda como historial con versión, y las copias diarias van a R2 con prueba automática de restauración."
+    },
+    "technologies": [
+      "React 19",
+      "TypeScript",
+      "Tailwind CSS",
+      "Hono",
+      "Drizzle ORM",
+      "Cloudflare Workers",
+      "D1",
+      "R2",
+      "Web Push",
+      "Vitest"
+    ],
+    "url": "https://lindav-reservas.lindav.workers.dev/"
+  },
+  {
+    "id": "rose",
+    "title": "Rose Multi Services Group",
+    "kind": "client",
+    "category": "client",
+    "image": "img/projects/rose.jpg",
+    "layout": "site",
+    "colors": [
+      "#1e73be",
+      "#7cc242"
+    ],
+    "featured": true,
+    "type": {
+      "en": "WordPress · Cleaning services",
+      "es": "WordPress · Servicios de limpieza"
+    },
+    "summary": {
+      "en": "Bilingual WordPress site for a residential and commercial cleaning company in Orlando, FL.",
+      "es": "Sitio bilingüe en WordPress para una empresa de limpieza residencial y comercial en Orlando, FL."
+    },
+    "challenge": {
+      "en": "A growing Orlando cleaning company needed a professional online presence to reach both English‑ and Spanish‑speaking customers, show its full range of services and turn visitors into quote requests.",
+      "es": "Una empresa de limpieza en crecimiento en Orlando necesitaba una presencia en línea profesional para llegar a clientes de habla inglesa e hispana, mostrar todos sus servicios y convertir visitas en solicitudes de cotización."
+    },
+    "solution": {
+      "en": "A bilingual (EN/ES) WordPress site built with Elementor and a customized child theme: hero slider, a page for each service (residential, commercial, windows, carpets, move‑in/move‑out, after renovation…), a 3‑step “how it works” flow, a filterable project gallery and quote forms with Contact Form 7. Deployed and hosted on Hostinger with the client's own domain.",
+      "es": "Un sitio bilingüe (EN/ES) en WordPress hecho con Elementor y un tema hijo personalizado: slider de portada, una página por servicio (residencial, comercial, ventanas, alfombras, mudanzas, post‑remodelación…), sección “cómo funciona” en 3 pasos, galería de proyectos con filtros y formularios de cotización con Contact Form 7. Desplegado y alojado en Hostinger con el dominio propio del cliente."
+    },
+    "technologies": [
+      "WordPress",
+      "Elementor",
+      "Child theme",
+      "Contact Form 7",
+      "Hostinger"
+    ],
+    "url": "https://rosemultiservicesgroup.com/"
+  },
+  {
+    "id": "dakeisa",
+    "title": "Dakeisa",
+    "kind": "client",
+    "category": "client",
+    "image": "img/projects/dakeisa.jpg",
+    "layout": "site",
+    "colors": [
+      "#d4af37",
+      "#8b7bff"
+    ],
+    "featured": true,
+    "type": {
+      "en": "Landing page · Music",
+      "es": "Landing page · Música"
+    },
+    "summary": {
+      "en": "Landing page for a professional live‑music singer.",
+      "es": "Landing page para una cantante profesional de música en vivo."
+    },
+    "challenge": {
+      "en": "Dakeisa needed a place to showcase her music and get booked for weddings, corporate events, restaurants and private celebrations.",
+      "es": "Dakeisa necesitaba un lugar para mostrar su música y recibir contrataciones para bodas, eventos corporativos, restaurantes y celebraciones privadas."
+    },
+    "solution": {
+      "en": "An elegant landing page with demos by event type, services, a photo gallery and direct booking through WhatsApp.",
+      "es": "Una landing elegante con demos por tipo de evento, servicios, galería de fotos y contratación directa por WhatsApp."
+    },
+    "technologies": [
+      "HTML5",
+      "CSS3",
+      "JavaScript",
+      "GitHub Pages"
+    ],
+    "url": "https://dakeisa.github.io/",
+    "repo": "https://github.com/otredev/Dakeisa"
+  },
+  {
+    "id": "vymg",
+    "title": "VYMG",
+    "kind": "client",
+    "category": "client",
+    "image": "img/projects/vymg.jpg",
+    "layout": "site",
+    "colors": [
+      "#22d3ee",
+      "#f472b6"
+    ],
+    "featured": false,
+    "type": {
+      "en": "Website · Events",
+      "es": "Sitio web · Eventos"
+    },
+    "summary": {
+      "en": "Website for a kids' party and event rentals business.",
+      "es": "Sitio web para un negocio de fiestas y alquiler para eventos infantiles."
+    },
+    "challenge": {
+      "en": "A family business renting inflatables, trampolines, a 360° photo booth, LED robots and more across Zulia needed to show its catalog and receive bookings online.",
+      "es": "Un negocio familiar que alquila inflables, trampolines, plataforma de fotos 360°, robots LED y más en todo el Zulia necesitaba mostrar su catálogo y recibir reservas en línea."
+    },
+    "solution": {
+      "en": "A vibrant landing page with a video hero, service catalog, gallery, testimonials and one‑tap booking through WhatsApp.",
+      "es": "Una landing vibrante con video de portada, catálogo de servicios, galería, testimonios y reservas con un toque por WhatsApp."
+    },
+    "technologies": [
+      "HTML5",
+      "CSS3",
+      "JavaScript",
+      "GitHub Pages"
+    ],
+    "url": "https://vymg.github.io/",
+    "repo": "https://github.com/otredev/Vymg"
+  },
+  {
+    "id": "dozen",
+    "title": "D Ozen",
+    "kind": "client",
+    "category": "client",
+    "image": "img/projects/dozen.jpg",
+    "layout": "site",
+    "colors": [
+      "#22c55e",
+      "#8b7bff"
+    ],
+    "featured": true,
+    "type": {
+      "en": "Website · Finance",
+      "es": "Sitio web · Finanzas"
+    },
+    "summary": {
+      "en": "Bilingual website for a credit‑repair and financial intelligence firm.",
+      "es": "Sitio bilingüe para una firma de reparación de crédito e inteligencia financiera."
+    },
+    "challenge": {
+      "en": "D Ozen combines AI‑assisted analysis, legal strategy and direct access to capital, and needed a site that builds trust and turns visitors into consultations.",
+      "es": "D Ozen combina análisis asistido por IA, estrategia jurídica y acceso directo a capital, y necesitaba un sitio que generara confianza y convirtiera visitas en consultas."
+    },
+    "solution": {
+      "en": "A premium bilingual (EN/ES) site with animated credit‑score gauges, the founders' story, results, services, process and dedicated consultation pages for each advisor.",
+      "es": "Un sitio premium bilingüe (ES/EN) con indicadores de puntaje de crédito animados, la historia de los fundadores, resultados, servicios, proceso y páginas de consulta para cada asesor."
+    },
+    "technologies": [
+      "HTML5",
+      "CSS3",
+      "JavaScript",
+      "i18n",
+      "GitHub Actions"
+    ],
+    "url": "https://0trebeh.github.io/DOZEN/",
+    "repo": "https://github.com/otredev/DOZEN"
+  },
+  {
+    "id": "leads-scraping",
+    "title": "Leads Scraping",
+    "kind": "personal",
+    "category": "app",
+    "layout": "crm",
+    "colors": [
+      "#34d399",
+      "#8b7bff"
+    ],
+    "featured": true,
+    "type": {
+      "en": "Web app · CRM",
+      "es": "App web · CRM"
+    },
+    "summary": {
+      "en": "Self‑hosted CRM that finds businesses on Google Maps, turns them into clients and gives each one a private portal with their project's progress.",
+      "es": "CRM autoalojado que encuentra negocios en Google Maps, los convierte en clientes y le da a cada uno un portal privado con el avance de su proyecto."
+    },
+    "challenge": {
+      "en": "Finding clients, following up and keeping them informed usually means juggling a scraper, a spreadsheet, WhatsApp, an invoicing tool and endless status emails.",
+      "es": "Conseguir clientes, darles seguimiento y mantenerlos informados suele obligar a usar a la vez un scraper, una hoja de cálculo, WhatsApp, una herramienta de facturación y un sinfín de correos de avance."
+    },
+    "solution": {
+      "en": "A modular Next.js app that covers the whole cycle: Google Maps searches with live progress (open‑source gosom scraper), a CRM with table, Kanban and map views, WhatsApp and email templates, follow‑ups with push reminders, contact enrichment from each business's website, projects with budget, payments and hours, proposals, contracts and invoices from templates, and profitability by channel, sector or city. Each client gets a private portal on Cloudflare Workers + D1 to accept terms, follow progress and send messages. Multi‑account with isolated data, an installable PWA and an MCP server to run the CRM by talking to Claude.",
+      "es": "Una app modular en Next.js que cubre todo el ciclo: búsquedas en Google Maps con progreso en vivo (scraper open source gosom), CRM con vista de tabla, tablero Kanban y mapa, plantillas de WhatsApp y email, seguimientos con avisos push, enriquecimiento de contactos desde la web de cada negocio, proyectos con presupuesto, pagos y horas, propuestas, contratos y facturas desde plantillas, y rentabilidad por canal, sector o ciudad. Cada cliente tiene un portal privado en Cloudflare Workers + D1 para aceptar condiciones, ver el avance y enviar mensajes. Multicuenta con datos aislados, PWA instalable y servidor MCP para manejar el CRM hablando con Claude."
+    },
+    "technologies": [
+      "Next.js 16",
+      "TypeScript",
+      "Tailwind CSS",
+      "MongoDB",
+      "Cloudflare Workers",
+      "D1",
+      "Docker",
+      "MCP",
+      "PWA"
+    ],
+    "repo": "https://github.com/otredev/Leads-Scraping"
+  },
+  {
+    "id": "nexo",
+    "title": "Nexo Commerce",
+    "kind": "personal",
+    "category": "app",
+    "image": "img/projects/nexo.jpg",
+    "layout": "crm",
+    "colors": [
+      "#3f8a63",
+      "#8b7bff"
+    ],
+    "featured": true,
+    "type": {
+      "en": "SaaS · POS & online store",
+      "es": "SaaS · Punto de venta y tienda en línea"
+    },
+    "summary": {
+      "en": "Point of sale, inventory and online store for small and medium businesses in one panel, running entirely on Cloudflare.",
+      "es": "Punto de venta, inventario y tienda en línea para pequeños y medianos negocios en un solo panel, corriendo completo en Cloudflare."
+    },
+    "challenge": {
+      "en": "Small shops sell at the counter and online with separate systems, so stock drifts apart, the last unit gets sold twice and reports never add up. Most tools that solve it are expensive, in English or need servers to maintain.",
+      "es": "Las tiendas pequeñas venden en mostrador y en internet con sistemas separados, así que las existencias no cuadran, la última pieza se vende dos veces y los reportes nunca coinciden. Casi todas las herramientas que lo resuelven son caras, están en inglés o necesitan servidores que mantener."
+    },
+    "solution": {
+      "en": "A multi‑tenant SaaS in Spanish where catalog and stock are one: products with variants, stock per location, Kardex, blind counts and transfers; a keyboard‑and‑scanner POS with mixed payments, cash closing, returns and a customer display; purchase orders and reorder suggestions; and an online store with real stock, Stripe payments, order tracking, themes, custom domains, SEO, sitemaps and llms.txt. It adds custom roles, audit log, push notifications, cookie‑free store analytics, subscription plans with Stripe, a separate admin panel for the platform team, a REST API, signed webhooks and an MCP server so Claude can run the business. One shared pricing engine runs in the POS, the store and the server, and every change is written atomically with its audit, covered by 154 unit tests and 935 end‑to‑end checks.",
+      "es": "Un SaaS multiempresa en español donde el catálogo y las existencias son uno solo: productos con variantes, existencias por ubicación, Kardex, conteos a ciegas y traspasos; caja para teclado y escáner con pagos mixtos, cierre de caja, devoluciones y pantalla para el cliente; órdenes de compra y sugerencias de reorden; y tienda en línea con existencias reales, pagos con Stripe, seguimiento de pedidos, temas, dominios propios, SEO, sitemaps y llms.txt. Suma roles personalizados, auditoría, notificaciones push, estadísticas de la tienda sin cookies, planes con suscripción en Stripe, un panel de administración aparte para el equipo de la plataforma, API REST, webhooks firmados y servidor MCP para que Claude opere el negocio. Un solo motor de precios corre en la caja, la tienda y el servidor, y cada cambio se guarda de forma atómica junto con su auditoría, con 154 pruebas unitarias y 935 comprobaciones de punta a punta."
+    },
+    "technologies": [
+      "TypeScript",
+      "React 19",
+      "Vite",
+      "Hono",
+      "Drizzle ORM",
+      "Cloudflare Workers",
+      "D1",
+      "R2",
+      "Durable Objects",
+      "Stripe",
+      "MCP",
+      "Vitest",
+      "Playwright"
+    ],
+    "repo": "https://github.com/otredev/nexo-commerce"
+  },
+  {
+    "id": "chatnote",
+    "title": "ChatNote",
+    "kind": "personal",
+    "category": "app",
+    "layout": "chat",
+    "colors": [
+      "#25d366",
+      "#8b7bff"
+    ],
+    "featured": true,
+    "type": {
+      "en": "PWA · Notes & tasks",
+      "es": "PWA · Notas y tareas"
+    },
+    "summary": {
+      "en": "Notes and to‑do app shaped like a chat, inspired by WhatsApp, with shared chats, push reminders and AI that transcribes voice notes and reads photos.",
+      "es": "App de notas y tareas con forma de chat, inspirada en WhatsApp, con chats compartidos, recordatorios push e IA que transcribe notas de voz y lee fotos."
+    },
+    "challenge": {
+      "en": "Notes, to‑dos and reminders end up scattered across messaging apps, notebooks and tools nobody opens, and sharing a list with family or a team means learning yet another app.",
+      "es": "Las notas, tareas y recordatorios acaban repartidos entre apps de mensajería, libretas y herramientas que nadie abre, y compartir una lista con la familia o un equipo obliga a aprender otra app más."
+    },
+    "solution": {
+      "en": "An offline‑first PWA where every page is a chat: free messages, notes or task lists with due dates, recurring tasks, checklists and polls. It runs on Cloudflare Workers with MongoDB Atlas and R2 for attachments, syncs in real time over WebSockets (Durable Objects) and sends push reminders and a daily summary. Accounts with invitations, shared chats with admins and @mentions; Workers AI transcribes voice notes (Whisper) and extracts text from photos (Llama 3.2 Vision). It also turns emails into notes, makes daily backups, keeps cloud storage inside the free tier, ships as an Android app (TWA) and includes an MCP server so Claude can read and organize notes.",
+      "es": "Una PWA que funciona sin conexión donde cada página es un chat: mensajes libres, notas o listas de tareas con fecha límite, tareas recurrentes, casillas y encuestas. Corre en Cloudflare Workers con MongoDB Atlas y R2 para los adjuntos, sincroniza en tiempo real por WebSocket (Durable Objects) y envía recordatorios push y un resumen diario. Cuentas con invitación, chats compartidos con administradores y @menciones; Workers AI transcribe notas de voz (Whisper) y extrae texto de fotos (Llama 3.2 Vision). También convierte correos en notas, hace copias de seguridad diarias, mantiene el almacenamiento dentro del plan gratis, se instala como app de Android (TWA) e incluye un servidor MCP para que Claude lea y organice las notas."
+    },
+    "technologies": [
+      "JavaScript",
+      "PWA",
+      "Cloudflare Workers",
+      "Durable Objects",
+      "MongoDB Atlas",
+      "R2",
+      "Workers AI",
+      "Web Push",
+      "MCP"
+    ],
+    "repo": "https://github.com/otredev/notes"
+  },
+  {
+    "id": "otrelink",
+    "title": "Otrelink",
+    "kind": "personal",
+    "category": "app",
+    "image": "img/projects/otrelink.jpg",
+    "layout": "links",
+    "colors": [
+      "#9333ea",
+      "#ec4899"
+    ],
+    "featured": true,
+    "type": {
+      "en": "SaaS · Full‑stack",
+      "es": "SaaS · Full‑stack"
+    },
+    "summary": {
+      "en": "Modular, self‑hosted Linktree alternative: a live‑preview editor, 14 block types, 12 themes and built‑in analytics.",
+      "es": "Alternativa a Linktree modular y autoalojada: editor con vista previa en vivo, 14 tipos de bloque, 12 temas y analíticas."
+    },
+    "challenge": {
+      "en": "Creators and businesses need one page for everything they share, with full control over the design and real insight into what people click — without being locked into a closed platform.",
+      "es": "Creadores y negocios necesitan una sola página para todo lo que comparten, con control total del diseño y datos reales de lo que la gente toca, sin quedar atados a una plataforma cerrada."
+    },
+    "solution": {
+      "en": "A monorepo with a shared rendering core, so the editor preview is exactly what visitors see. Next.js powers the API and an installable PWA dashboard (drag‑and‑drop blocks, scheduling, undo/redo, multiple pages); the public page is lightweight vanilla JS. Includes 7 wallpaper types, 8 button styles, 21 fonts, 39 social networks, SEO, QR codes, JSON import/export and analytics with clicks, CTR, referrers and devices. Every block, theme or font is a plug‑in module.",
+      "es": "Un monorepo con un núcleo de renderizado compartido, así lo que ves en el editor es exactamente lo que ven los visitantes. Next.js impulsa la API y un dashboard instalable como PWA (bloques que se arrastran, programación, deshacer/rehacer, varias páginas); la página pública es JavaScript vanilla ligero. Incluye 7 tipos de fondo, 8 estilos de botón, 21 fuentes, 39 redes sociales, SEO, códigos QR, importar/exportar en JSON y analíticas con clics, CTR, referrers y dispositivos. Cada bloque, tema o fuente es un módulo que se agrega o quita."
+    },
+    "technologies": [
+      "Next.js",
+      "React",
+      "Vanilla JS",
+      "Vite",
+      "MongoDB",
+      "Tailwind CSS",
+      "PWA",
+      "Render"
+    ],
+    "url": "https://otrelink.onrender.com",
+    "repo": "https://github.com/otredev/otrelink"
+  },
+  {
+    "id": "forex-chart",
+    "title": "Forex Chart",
+    "kind": "personal",
+    "category": "app",
+    "layout": "chart",
+    "colors": [
+      "#34d399",
+      "#22d3ee"
+    ],
+    "featured": true,
+    "type": {
+      "en": "Web app · Trading",
+      "es": "App web · Trading"
+    },
+    "summary": {
+      "en": "Real‑time forex charting platform with indicators and automatic pattern detection.",
+      "es": "Plataforma de gráficos de forex en tiempo real con indicadores y detección automática de patrones."
+    },
+    "challenge": {
+      "en": "I wanted a trading chart built around my own analysis: live prices, my favorite indicators, and chart patterns spotted automatically instead of by eye.",
+      "es": "Quería un gráfico de trading hecho a la medida de mi análisis: precios en vivo, mis indicadores favoritos y patrones detectados automáticamente en lugar de a ojo."
+    },
+    "solution": {
+      "en": "A charting app with a live Socket.IO price feed, multiple timeframes, indicators (SMA, EMA, MACD, RSI, VWAP, volume), drawing tools, a news calendar and detection of candlestick and chart patterns such as head & shoulders, double tops and triangles.",
+      "es": "Una app de gráficos con precios en vivo vía Socket.IO, múltiples temporalidades, indicadores (SMA, EMA, MACD, RSI, VWAP, volumen), herramientas de dibujo, calendario de noticias y detección de patrones de velas y chartistas como hombro‑cabeza‑hombro, dobles techos y triángulos."
+    },
+    "technologies": [
+      "React 19",
+      "TypeScript",
+      "Vite",
+      "Lightweight Charts",
+      "Socket.IO"
+    ]
+  },
+  {
+    "id": "uniquenumber",
+    "title": "UniqueNumber",
+    "kind": "personal",
+    "category": "app",
+    "layout": "sudoku",
+    "colors": [
+      "#fbbf24",
+      "#8b7bff"
+    ],
+    "featured": true,
+    "type": {
+      "en": "Web app · Publishing",
+      "es": "App web · Publicación"
+    },
+    "summary": {
+      "en": "Puzzle Book Studio: a web editor to create, lay out and export sudoku books ready for Amazon KDP.",
+      "es": "Puzzle Book Studio: editor web para crear, maquetar y exportar libros de sudoku listos para Amazon KDP."
+    },
+    "challenge": {
+      "en": "Publishing a puzzle book means generating hundreds of valid puzzles, grading their difficulty, designing every page and meeting Amazon KDP's strict print specs — work usually spread across several tools.",
+      "es": "Publicar un libro de puzzles implica generar cientos de sudokus válidos, calificar su dificultad, diseñar cada página y cumplir las estrictas especificaciones de impresión de Amazon KDP, un trabajo que suele repartirse entre varias herramientas."
+    },
+    "solution": {
+      "en": "An all‑in‑one studio: a visual page editor, bulk generation of 4×4, 9×9 and 16×16 sudokus in a Web Worker with real difficulty grading (X‑Wing, Swordfish…), automatic solution pages, covers with ISBN barcode, a mascot and story system, a KDP preflight with auto‑fixes, and export to print‑ready PDF and EPUB 3.",
+      "es": "Un estudio todo en uno: editor visual de páginas, generación masiva de sudokus 4×4, 9×9 y 16×16 en un Web Worker con calificación real de dificultad (X‑Wing, Swordfish…), páginas de soluciones automáticas, portadas con código de barras ISBN, sistema de mascotas e historia, preflight de KDP con correcciones automáticas y exportación a PDF listo para imprenta y EPUB 3."
+    },
+    "technologies": [
+      "React 19",
+      "TypeScript",
+      "Konva",
+      "pdf-lib",
+      "Zustand",
+      "IndexedDB",
+      "Web Workers",
+      "Playwright"
+    ]
+  },
+  {
+    "id": "atomic-url",
+    "title": "Atomic URL",
+    "kind": "personal",
+    "category": "app",
+    "layout": "shortener",
+    "colors": [
+      "#8b7bff",
+      "#22d3ee"
+    ],
+    "featured": false,
+    "type": {
+      "en": "Web app · Link shortener",
+      "es": "App web · Acortador de enlaces"
+    },
+    "summary": {
+      "en": "Serverless link shortener: short URLs with zero backend and zero cost.",
+      "es": "Acortador de enlaces sin servidor: URLs cortas sin backend y sin costo."
+    },
+    "challenge": {
+      "en": "Share short links without paying for a server or depending on a third‑party service.",
+      "es": "Compartir enlaces cortos sin pagar un servidor ni depender de un servicio de terceros."
+    },
+    "solution": {
+      "en": "Short keys are stored in Firebase Realtime Database; a tiny page hosted on GitHub Pages resolves them and redirects instantly.",
+      "es": "Las claves cortas se guardan en Firebase Realtime Database; una página mínima en GitHub Pages las resuelve y redirige al instante."
+    },
+    "technologies": [
+      "JavaScript",
+      "Firebase",
+      "GitHub Pages"
+    ],
+    "url": "https://atomic-url.github.io/x/",
+    "repo": "https://github.com/atomic-url/x"
+  },
+  {
+    "id": "aguitaviva",
+    "title": "Aguita Viva",
+    "kind": "demo",
+    "category": "demo",
+    "layout": "site",
+    "colors": [
+      "#38bdf8",
+      "#22d3ee"
+    ],
+    "featured": false,
+    "type": {
+      "en": "Website · Water delivery",
+      "es": "Sitio web · Venta de agua"
+    },
+    "summary": {
+      "en": "Demo website for a local water business.",
+      "es": "Sitio demo para un negocio local de agua."
+    },
+    "challenge": {
+      "en": "A local business needed an online presence to show its products and make ordering easy.",
+      "es": "Un negocio local necesitaba presencia en línea para mostrar sus productos y facilitar los pedidos."
+    },
+    "solution": {
+      "en": "A clean, mobile‑first demo site with products, service areas and direct contact through WhatsApp.",
+      "es": "Un sitio demo limpio y pensado para móvil con productos, zonas de servicio y contacto directo por WhatsApp."
+    },
+    "technologies": [
+      "HTML5",
+      "CSS3",
+      "JavaScript"
+    ]
+  },
+  {
+    "id": "foodtruck",
+    "title": "Food Truck",
+    "kind": "demo",
+    "category": "demo",
+    "image": "img/projects/foodtruck.jpg",
+    "layout": "site",
+    "colors": [
+      "#facc15",
+      "#fb923c"
+    ],
+    "featured": false,
+    "type": {
+      "en": "Website · Food truck",
+      "es": "Sitio web · Food truck"
+    },
+    "summary": {
+      "en": "Demo site for a Venezuelan food truck: links, landing page and digital menu.",
+      "es": "Sitio demo para un food truck venezolano: enlaces, landing y menú digital."
+    },
+    "challenge": {
+      "en": "Food trucks move around: customers need to know where they are, when they're open and what's on the menu.",
+      "es": "Los food trucks se mueven: los clientes necesitan saber dónde están, cuándo abren y qué hay en el menú."
+    },
+    "solution": {
+      "en": "A link‑in‑bio page (Uber Eats, DoorDash, reviews), a landing page with locations, hours, gallery and FAQ, and a digital menu.",
+      "es": "Una página de enlaces (Uber Eats, DoorDash, reseñas), una landing con ubicaciones, horarios, galería y FAQ, y un menú digital."
+    },
+    "technologies": [
+      "HTML5",
+      "CSS3",
+      "JavaScript"
+    ],
+    "repo": "https://github.com/otredev/FoodTruck_Demo"
+  },
+  {
+    "id": "blackboard",
+    "title": "Blackboard",
+    "kind": "personal",
+    "category": "other",
+    "image": "https://images.steamusercontent.com/ugc/17038353526919109330/874125497B4A873FBF799E2BF39AE19CFD6F376F/",
+    "layout": "board",
+    "colors": [
+      "#34d399",
+      "#fbbf24"
+    ],
+    "featured": false,
+    "type": {
+      "en": "Wallpaper Engine · Steam",
+      "es": "Wallpaper Engine · Steam"
+    },
+    "summary": {
+      "en": "Interactive blackboard wallpaper for Wallpaper Engine, published on Steam.",
+      "es": "Fondo de pantalla interactivo tipo pizarra para Wallpaper Engine, publicado en Steam."
+    },
+    "challenge": {
+      "en": "Turn the desktop into a useful, living space instead of a static image.",
+      "es": "Convertir el escritorio en un espacio útil y vivo en lugar de una imagen estática."
+    },
+    "solution": {
+      "en": "A web‑based wallpaper to write, draw in color and add images right on the desktop, with tools to select and delete elements. Published on the Steam Workshop.",
+      "es": "Un fondo web para escribir, dibujar a color y agregar imágenes directamente en el escritorio, con herramientas para seleccionar y borrar elementos. Publicado en Steam Workshop."
+    },
+    "technologies": [
+      "HTML5 Canvas",
+      "JavaScript",
+      "Wallpaper Engine"
+    ],
+    "url": "https://steamcommunity.com/sharedfiles/filedetails/?id=3552720352"
+  },
+  {
+    "id": "jump",
+    "title": "Jump",
+    "kind": "personal",
+    "category": "other",
+    "layout": "game",
+    "colors": [
+      "#8b7bff",
+      "#34d399"
+    ],
+    "featured": false,
+    "type": {
+      "en": "Video game · Godot",
+      "es": "Videojuego · Godot"
+    },
+    "summary": {
+      "en": "Infinite vertical platformer made with Godot 4, inspired by Doodle Jump.",
+      "es": "Juego de plataformas vertical infinito hecho con Godot 4, inspirado en Doodle Jump."
+    },
+    "challenge": {
+      "en": "Build a Doodle Jump‑style game from scratch and extend it with combat mechanics.",
+      "es": "Crear desde cero un juego al estilo Doodle Jump y ampliarlo con mecánicas de combate."
+    },
+    "solution": {
+      "en": "Auto‑bounce, screen wrap, infinite procedural platforms (moving, fragile and spring), progressive difficulty and a saved high score — with all graphics drawn in code. Combat is the next phase.",
+      "es": "Rebote automático, paso de un lado a otro de la pantalla, plataformas infinitas (móviles, frágiles y con muelle), dificultad progresiva y récord guardado, con todos los gráficos dibujados por código. El combate es la siguiente fase."
+    },
+    "technologies": [
+      "Godot 4",
+      "GDScript"
+    ],
+    "repo": "https://github.com/otredev/Jump"
+  }
+]

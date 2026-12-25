@@ -9,6 +9,8 @@ Sitio estático de OtreDev, estudio de desarrollo de software ágil con IA.
 - `script.js` — datos editables (contacto y proyectos) y comportamiento
 - `i18n.js` — todos los textos en inglés y español (inglés por defecto)
 - `img/projects/` — capturas de los proyectos
+- Reseñas: la sección de `index.html` se llena con las que apruebas en el dashboard; `/?review` abre el formulario. Las asociadas a un proyecto se ven también en su ficha del portafolio
+- `projects.json` — los proyectos, para que el dashboard los traiga la primera vez (se genera)
 - `es/` — versión en español (se genera, no la edites a mano)
 - `robots.txt`, `sitemap.xml`, `llms.txt` — para buscadores y asistentes de IA (se generan)
 - `tools/prerender.js` — genera todo lo anterior
@@ -18,7 +20,7 @@ Sitio estático de OtreDev, estudio de desarrollo de software ágil con IA.
 Todo lo editable está al inicio de `script.js`:
 
 - `CONFIG` — WhatsApp, LinkedIn, GitHub e idioma predeterminado. Si un campo queda vacío, su enlace se oculta. El formulario de contacto llega al dashboard por el portal (si falla, abre WhatsApp con los datos). `privacyVersion` y `referralTermsVersion` son las fechas de la política de privacidad y de los términos de referidos, y se registran con cada aceptación: cámbialas cuando cambies su texto.
-- `PROJECTS` — lista de proyectos. `featured: true` los muestra en la página de inicio.
+- `PROJECTS` — respaldo de los proyectos. **Se administran en el dashboard → Portafolio** y se ven al momento. Para escribirlos también aquí (buscadores y respaldo): `node tools/prerender.js --sync`.
 
 ## Después de cada cambio
 

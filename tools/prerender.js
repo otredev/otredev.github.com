@@ -11,6 +11,9 @@
    - agrega canonical, hreflang, Open Graph y datos estructurados (JSON-LD);
    - genera robots.txt, sitemap.xml y llms.txt.
 
+   Con --sync, antes trae al código los proyectos que administras en el
+   dashboard (los publica el portal): node tools/prerender.js --sync
+
    Vuelve a correrlo cada vez que cambies textos, proyectos o el HTML.
    Edita solo los archivos de la raíz: la carpeta es/ se sobrescribe.
    ========================================================= */
@@ -26,6 +29,23 @@ const write = (f, s) => {
   fs.writeFileSync(path.join(ROOT, f), s)
 }
 
+/* ---------- --sync: proyectos del dashboard → script.js ---------- */
+async function sync() {
+  const portal = read("script.js").match(/portalUrl: "([^"]+)"/)[1].replace(/\/+$/, "")
+  const res = await fetch(`${portal}/w/portfolio`, { headers: { Origin: SITE } })
+  if (!res.ok) throw new Error(`El portal respondió ${res.status}`)
+  const { projects } = await res.json()
+  if (!Array.isArray(projects)) return console.log("Aún no has publicado el portafolio desde el dashboard: se dejan los de script.js")
+  // "<" nunca cierra un <script>, y la función evita que "$" se interprete al reemplazar
+  const list = JSON.stringify(projects, null, 2).replace(/\u2028|\u2029/g, " ")
+  const source = read("script.js")
+  const block = /\/\*projects\*\/[\s\S]*?\/\*\/projects\*\//
+  if (!block.test(source)) throw new Error("No encuentro /*projects*/ en script.js")
+  write("script.js", source.replace(block, () => `/*projects*/\nlet PROJECTS = ${list}\n/*/projects*/`))
+  console.log(`Portafolio al día: ${projects.length} proyectos`)
+}
+
+function main() {
 /* ---------- cargar textos, proyectos y tarjetas del sitio ---------- */
 const ctx = vm.createContext({
   window: {},
@@ -386,6 +406,9 @@ for (const l of Object.keys(LANGS)) {
   )
 }
 
+/* ---------- projects.json: de aquí los trae el dashboard la primera vez ---------- */
+write("projects.json", JSON.stringify(PROJECTS, null, 2) + "\n")
+
 /* ---------- robots.txt ---------- */
 const aiBots = [
   "GPTBot", "OAI-SearchBot", "ChatGPT-User", "ClaudeBot", "Claude-SearchBot", "Claude-User",
@@ -483,4 +506,12 @@ write(
   write("llms.txt", lines.join("\n"))
 }
 
-console.log("Listo: index.html, portfolio.html, 404.html, es/, robots.txt, sitemap.xml y llms.txt")
+console.log("Listo: index.html, portfolio.html, projects.json, 404.html, es/, robots.txt, sitemap.xml y llms.txt")
+}
+
+;(process.argv.includes("--sync") ? sync() : Promise.resolve())
+  .then(main)
+  .catch((err) => {
+    console.error(err.message)
+    process.exitCode = 1
+  })

@@ -310,20 +310,20 @@
       <button type="button" data-project="leads-scraping" data-pass="leads-scraping">
         <h3>Leads Scraping</h3>
         <span>Personal · Web app · CRM</span>
-        <p>Self‑hosted CRM that finds businesses on Google Maps, turns them into clients and gives each one a private portal with their project's progress.</p>
+        <p>Self‑hosted CRM that finds businesses on Google Maps, turns them into clients and gives each one a private portal with their project&#39;s progress.</p>
       </button>
     </li>
     <li class="pg__item">
       <button type="button" data-project="nexo" data-pass="nexo">
         <h3>Nexo Commerce</h3>
-        <span>Personal · SaaS · POS & online store</span>
+        <span>Personal · SaaS · POS &amp; online store</span>
         <p>Point of sale, inventory and online store for small and medium businesses in one panel, running entirely on Cloudflare.</p>
       </button>
     </li>
     <li class="pg__item">
       <button type="button" data-project="chatnote" data-pass="chatnote">
         <h3>ChatNote</h3>
-        <span>Personal · PWA · Notes & tasks</span>
+        <span>Personal · PWA · Notes &amp; tasks</span>
         <p>Notes and to‑do app shaped like a chat, inspired by WhatsApp, with shared chats, push reminders and AI that transcribes voice notes and reads photos.</p>
       </button>
     </li>
@@ -352,7 +352,7 @@
       <button type="button" data-project="vymg" data-pass="vymg">
         <h3>VYMG</h3>
         <span>Client · Website · Events</span>
-        <p>Website for a kids' party and event rentals business.</p>
+        <p>Website for a kids&#39; party and event rentals business.</p>
       </button>
     </li>
     <li class="pg__item">
@@ -453,6 +453,18 @@
             </div>
           </div>
         </div>
+      </div>
+    </section>
+
+    <!-- ============ RESEÑAS (script.js las pide al portal; oculta si no hay ninguna) ============ -->
+    <section class="section" id="resenas" hidden>
+      <div class="container">
+        <div class="section__head section__head--row reveal">
+          <h2 class="h2" data-i18n="rv.title">What clients say</h2>
+          <button type="button" class="link-arrow" data-review><span data-i18n="rv.leave">Leave a review</span> <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+        </div>
+        <div class="rv__grid" id="reviewList"></div>
+        <button type="button" class="btn btn--ghost rv__more" id="reviewMore" hidden data-i18n="rv.more">Show all reviews</button>
       </div>
     </section>
 
@@ -599,6 +611,7 @@
           <a href="#faq" data-i18n="nav.faq">FAQ</a>
           <a href="https://github.com/otredev" target="_blank" rel="noopener" data-i18n="footer.oss">Open source</a>
           <a href="#referidos" data-i18n="footer.refer">Refer &amp; earn</a>
+          <button type="button" data-review data-i18n="rv.leave">Leave a review</button>
         </div>
         <div>
           <h4 data-i18n="footer.contact">Contact</h4>

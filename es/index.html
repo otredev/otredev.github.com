@@ -455,6 +455,18 @@
       </div>
     </section>
 
+    <!-- ============ RESEÑAS (script.js las pide al portal; oculta si no hay ninguna) ============ -->
+    <section class="section" id="resenas" hidden>
+      <div class="container">
+        <div class="section__head section__head--row reveal">
+          <h2 class="h2" data-i18n="rv.title">Lo que dicen los clientes</h2>
+          <button type="button" class="link-arrow" data-review><span data-i18n="rv.leave">Dejar una reseña</span> <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+        </div>
+        <div class="rv__grid" id="reviewList"></div>
+        <button type="button" class="btn btn--ghost rv__more" id="reviewMore" hidden data-i18n="rv.more">Ver todas las reseñas</button>
+      </div>
+    </section>
+
     <!-- ============ FAQ ============ -->
     <section class="section" id="faq">
       <div class="container faq">
@@ -598,6 +610,7 @@
           <a href="#faq" data-i18n="nav.faq">FAQ</a>
           <a href="https://github.com/otredev" target="_blank" rel="noopener" data-i18n="footer.oss">Código abierto</a>
           <a href="#referidos" data-i18n="footer.refer">Recomienda y gana</a>
+          <button type="button" data-review data-i18n="rv.leave">Dejar una reseña</button>
         </div>
         <div>
           <h4 data-i18n="footer.contact">Contacto</h4>
