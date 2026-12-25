@@ -1347,7 +1347,7 @@ body {
   flex: none; width: min(380px, 82vw); display: flex; flex-direction: column; align-items: flex-start; padding: 32px 28px;
   --bw: 1px; background: var(--surface); border: var(--bw) solid var(--c); border-color: color-mix(in srgb, var(--c) 42%, transparent);
 }
-.rvc { isolation: isolate; transition: border-color 0.35s, background 0.35s; }
+.rvc { cursor: pointer; isolation: isolate; transition: border-color 0.35s, background 0.35s; }
 /* El mismo grano del header, más suave y detrás del texto */
 .rvc::after { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; opacity: 0.045; background: var(--grain) 0 0 / 200px 200px; }
 .rvc::before { inset: calc(-1 * var(--bw)); } /* encima de su propio borde */
@@ -1419,10 +1419,7 @@ body {
 .rvc__text { margin-top: 12px; color: rgba(255, 255, 255, 0.72); font-size: 0.9375rem; line-height: 1.6; overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; }
 .rvc__foot { margin-top: auto; width: 100%; min-width: 0; padding-top: 14px; display: flex; align-items: center; justify-content: space-between; gap: 16px; }
 .rvc .rv__link { min-width: 0; font-size: 0.8125rem; color: rgba(255, 255, 255, 0.72); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.rvc--link:hover .rv__link { color: var(--text); }
-/* Toda la tarjeta lleva al enlace; "Leer más" queda por encima */
-.rvc--link .rv__link::after { content: ""; position: absolute; inset: 0; z-index: 1; cursor: pointer; }
-.rvc--link .rv__read { position: relative; z-index: 2; }
+.rvc .rv__link:hover { color: var(--text); }
 .rvc .rv__read { flex: none; margin: 0 0 0 auto; font-size: 0.8125rem; color: rgba(255, 255, 255, 0.72); }
 .rvc .rv__read:hover { color: var(--text); }
 .rvf--view .rv { border: 0; background: none; padding-left: 0; padding-right: 0; padding-bottom: 0; }

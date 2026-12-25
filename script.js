@@ -1323,7 +1323,7 @@ function wallCard(r, i, color) {
   const n = Math.min(5, Math.max(1, Math.round(Number(r.rating)) || 5))
   const link = reviewLink(r)
   const who = [r.company && escapeHtml(r.company), r.verified && t("rv.verified")].filter(Boolean).join(" · ")
-  return `<article class="rvc${link ? " rvc--link" : ""}" style="--c:${color}">
+  return `<article class="rvc" style="--c:${color}">
     <div class="rv__stars sky" role="img" aria-label="${escapeHtml(t("rv.stars").replace("{n}", n))}">${[1, 2, 3, 4, 5].map((k) => `<span${k <= n ? ' class="is-on"' : ""}></span>`).join("")}</div>
     <h3 class="rvc__name">${escapeHtml(r.name)}</h3>
     ${who ? `<p class="rvc__meta">${who}</p>` : ""}
@@ -1338,8 +1338,9 @@ function renderWall(wall, list) {
     items.map(([r, i], k) => wallCard(r, i, WALL_COLORS[(start + k + (k && k === items.length - 1 && k % 4 === 0 ? 1 : 0)) % 4]))
   const all = list.map((r, i) => [r, i])
   wall.onclick = (e) => {
-    const b = e.target.closest("[data-review-view]")
-    if (b) viewReview(list[Number(b.dataset.reviewView)])
+    // El enlace lleva a su sitio; el resto de la tarjeta abre la reseña entera
+    const card = !e.target.closest(".rv__link") && e.target.closest(".rvc")
+    if (card) viewReview(list[Number($("[data-review-view]", card).dataset.reviewView)])
   }
   // "Leer más" solo si la tarjeta no lo enseña todo
   const trim = (root) =>
