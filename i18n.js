@@ -11,9 +11,8 @@ const I18N = {
     "founder.alt": "Heberto Urribarri, freelance developer behind OtreDev",
 
     "rv.title": "What clients say",
+    "rv.lead": "Don’t just take our word for it—see what our customers have to say about their experience!",
     "rv.leave": "Leave a review",
-    "rv.pause": "Pause the reviews",
-    "rv.play": "Resume the reviews",
     "rv.read": "Read more",
     "rv.less": "Show less",
     "rv.verified": "Verified client",
@@ -339,9 +338,8 @@ const I18N = {
     "founder.alt": "Heberto Urribarri, desarrollador freelance detrás de OtreDev",
 
     "rv.title": "Lo que dicen los clientes",
+    "rv.lead": "No te quedes solo con nuestra palabra: mira lo que cuentan nuestros clientes sobre su experiencia.",
     "rv.leave": "Dejar una reseña",
-    "rv.pause": "Pausar las reseñas",
-    "rv.play": "Reanudar las reseñas",
     "rv.read": "Leer más",
     "rv.less": "Ver menos",
     "rv.verified": "Cliente verificado",

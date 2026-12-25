@@ -1286,26 +1286,27 @@ function showReviews(list) {
 /* Muro de reseñas: dos filas que avanzan solas, la de arriba hacia la derecha y la de
    abajo hacia la izquierda. Con pocas no da para dos filas sin que se note la repetición:
    hasta 3 quedan quietas y con 4 o 5 hay una sola fila. */
-const WALL_COLORS = ["#ff6b6b", "#feca57", "#a1b5fe", "#2f8fe0", "#caccfd"]
+// Los mismos cuatro del borde prisma de las demás secciones (styles.css · --prism-conic)
+const WALL_COLORS = ["#feca57", "#2f8fe0", "#ff6b6b", "#a1b5fe"]
 const WALL_SPEED = 38 // px por segundo
 
-function wallCard(r, i) {
-  const initials = String(r.name).trim().split(/\s+/).slice(0, 2).map((w) => [...w][0]).join("").toUpperCase()
+function wallCard(r, i, color) {
   const n = Math.min(5, Math.max(1, Math.round(Number(r.rating)) || 5))
-  return `<article class="rvc" style="--c:${WALL_COLORS[i % WALL_COLORS.length]}">
+  const who = [r.company && escapeHtml(r.company), r.verified && t("rv.verified")].filter(Boolean).join(" · ")
+  return `<article class="rvc" style="--c:${color}">
     <div class="rv__stars" role="img" aria-label="${escapeHtml(t("rv.stars").replace("{n}", n))}">${[1, 2, 3, 4, 5].map((k) => `<span${k <= n ? ' class="is-on"' : ""}>${STAR}</span>`).join("")}</div>
+    <h3 class="rvc__name">${escapeHtml(r.name)}</h3>
+    ${who ? `<p class="rvc__meta">${who}</p>` : ""}
     <p class="rvc__text"${r.lang ? ` lang="${escapeHtml(r.lang)}"` : ""}>${escapeHtml(r.text)}</p>
-    <footer class="rvc__who">
-      <span class="rvc__face" aria-hidden="true">${escapeHtml(initials)}</span>
-      <span class="rvc__id"><strong>${escapeHtml(r.name)}</strong><small>${[r.company && escapeHtml(r.company), r.verified && `<em>${t("rv.verified")}</em>`].filter(Boolean).join(" · ")}</small></span>
-      <button type="button" class="rv__read" data-review-view="${i}" aria-label="${escapeHtml(`${t("rv.read")}: ${r.name}`)}">${t("rv.read")}</button>
-    </footer>
+    <button type="button" class="rv__read" data-review-view="${i}" aria-label="${escapeHtml(`${t("rv.read")}: ${r.name}`)}">${t("rv.read")}</button>
   </article>`
 }
 
 function renderWall(wall, list) {
-  const cards = list.map(wallCard)
-  const pause = $("#reviewPause")
+  // Los colores se turnan dentro de cada fila, sin dos iguales seguidos (tampoco al dar la vuelta)
+  const paint = (items, start) =>
+    items.map(([r, i], k) => wallCard(r, i, WALL_COLORS[(start + k + (k && k === items.length - 1 && k % 4 === 0 ? 1 : 0)) % 4]))
+  const all = list.map((r, i) => [r, i])
   wall.addEventListener("click", (e) => {
     const b = e.target.closest("[data-review-view]")
     if (b) viewReview(list[Number(b.dataset.reviewView)])
@@ -1318,10 +1319,10 @@ function renderWall(wall, list) {
     })
   if (list.length <= 3) {
     wall.className = "rvw rvw--still container"
-    wall.innerHTML = cards.join("")
+    wall.innerHTML = paint(all, 0).join("")
     return trim(wall)
   }
-  const rows = list.length < 6 ? [cards] : [cards.filter((_, i) => i % 2 === 0), cards.filter((_, i) => i % 2)]
+  const rows = list.length < 6 ? [paint(all, 0)] : [paint(all.filter(([, i]) => i % 2 === 0), 0), paint(all.filter(([, i]) => i % 2), 2)]
   wall.className = "rvw"
   wall.innerHTML = rows.map((row, i) => `<div class="rvw__row${i ? "" : " rvw__row--right"}"><div class="rvw__track"><div class="rvw__set">${row.join("")}</div></div></div>`).join("")
   trim(wall)
@@ -1341,12 +1342,6 @@ function renderWall(wall, list) {
   })
   // Fuera de la pantalla no gasta batería
   if ("IntersectionObserver" in window) new IntersectionObserver(([e]) => wall.classList.toggle("is-off", !e.isIntersecting)).observe(wall)
-  pause.hidden = false
-  pause.addEventListener("click", () => {
-    const paused = wall.classList.toggle("is-paused")
-    pause.classList.toggle("is-paused", paused)
-    pause.setAttribute("aria-label", t(paused ? "rv.play" : "rv.pause"))
-  })
 }
 
 /** La reseña entera, con la respuesta y su proyecto. */
