@@ -1291,8 +1291,12 @@ function renderAverage(list) {
   if (!el) return
   const value = list.reduce((sum, r) => sum + Math.min(5, Math.max(1, Number(r.rating) || 5)), 0) / list.length
   const shown = value.toLocaleString(lang === "es" ? "es" : "en-US", { minimumFractionDigits: 1, maximumFractionDigits: 1 })
-  const row = STAR.repeat(5)
-  el.innerHTML = `<strong>${shown}</strong><span class="rv__avg-stars" role="img" aria-label="${escapeHtml(t("rv.stars").replace("{n}", shown))}"><span>${row}</span><span style="width:${((value / 5) * 100).toFixed(1)}%">${row}</span></span><small>${t(list.length === 1 ? "rv.avg.one" : "rv.avg.many").replace("{n}", list.length)}</small>`
+  // La última estrella brilla en proporción: con 4,7, al 70 %
+  const stars = [0, 1, 2, 3, 4].map((k) => {
+    const f = Math.min(1, Math.round((value - k) * 10) / 10)
+    return f <= 0 ? "<span></span>" : f < 1 ? `<span class="is-on is-part" style="--f:${f}"></span>` : '<span class="is-on"></span>'
+  })
+  el.innerHTML = `<strong>${shown}</strong><span class="rv__stars sky" role="img" aria-label="${escapeHtml(t("rv.stars").replace("{n}", shown))}">${stars.join("")}</span><small>${t(list.length === 1 ? "rv.avg.one" : "rv.avg.many").replace("{n}", list.length)}</small>`
   el.hidden = false
 }
 
@@ -1320,7 +1324,7 @@ function wallCard(r, i, color) {
   const link = reviewLink(r)
   const who = [r.company && escapeHtml(r.company), r.verified && t("rv.verified")].filter(Boolean).join(" · ")
   return `<article class="rvc${link ? " rvc--link" : ""}" style="--c:${color}">
-    <div class="rv__stars" role="img" aria-label="${escapeHtml(t("rv.stars").replace("{n}", n))}">${[1, 2, 3, 4, 5].map((k) => `<span${k <= n ? ' class="is-on"' : ""}>${STAR}</span>`).join("")}</div>
+    <div class="rv__stars sky" role="img" aria-label="${escapeHtml(t("rv.stars").replace("{n}", n))}">${[1, 2, 3, 4, 5].map((k) => `<span${k <= n ? ' class="is-on"' : ""}></span>`).join("")}</div>
     <h3 class="rvc__name">${escapeHtml(r.name)}</h3>
     ${who ? `<p class="rvc__meta">${who}</p>` : ""}
     <p class="rvc__text"${r.lang ? ` lang="${escapeHtml(r.lang)}"` : ""}>${escapeHtml(r.text)}</p>
@@ -1367,7 +1371,12 @@ function renderWall(wall, list) {
     track.style.animationDuration = `${Math.round(width / WALL_SPEED)}s`
   })
   // Fuera de la pantalla no gasta batería
-  if ("IntersectionObserver" in window) new IntersectionObserver(([e]) => wall.classList.toggle("is-off", !e.isIntersecting)).observe(wall)
+  if ("IntersectionObserver" in window) {
+    new IntersectionObserver((seen) => wall.classList.toggle("is-off", !seen[seen.length - 1].isIntersecting)).observe(wall)
+    // Las estrellas, solo en las tarjetas que se ven
+    const cards = new IntersectionObserver((seen) => seen.forEach((e) => e.target.classList.toggle("is-out", !e.isIntersecting)))
+    $$(".rvc", wall).forEach((card) => cards.observe(card))
+  }
 }
 
 /** La reseña entera, con la respuesta y su proyecto. */

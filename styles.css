@@ -1319,16 +1319,11 @@ body {
 /* =========================================================
    Reseñas: tarjetas y formulario (usa los campos .ask__*)
    ========================================================= */
-/* Media: dos filas de estrellas, la de color recortada al porcentaje */
+/* Media de las publicadas (estrellas: .sky) */
 .rv__avg { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 12px; }
 .rv__avg[hidden] { display: none; }
 .rv__avg strong { font-size: 1.5rem; font-weight: 400; line-height: 1; font-variant-numeric: tabular-nums; }
 .rv__avg small { font-size: 0.875rem; color: var(--text-2); }
-.rv__avg-stars { position: relative; display: inline-block; line-height: 0; }
-.rv__avg-stars > span { display: flex; width: max-content; }
-.rv__avg-stars > span + span { position: absolute; left: 0; top: 0; overflow: hidden; }
-.rv__avg-stars svg { flex: none; width: 20px; height: 20px; fill: rgba(255, 255, 255, 0.14); }
-.rv__avg-stars > span + span svg { fill: #feca57; }
 /* Muro: filas que avanzan solas (script.js · renderWall) */
 .rvw { display: grid; gap: 18px; }
 .rvw__row { overflow: hidden; -webkit-mask: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent); mask: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent); }
@@ -1336,6 +1331,8 @@ body {
 .rvw__row--right .rvw__track { animation-direction: reverse; }
 .rvw__set { display: flex; gap: 18px; padding-right: 18px; }
 /* Se detiene solo la fila que tiene el puntero (o el foco, con teclado) */
+.rvc.is-out .sky { visibility: hidden; }
+.rvc.is-out .sky span, .rvc.is-out .sky span::before, .rvc.is-out .sky span::after { animation-play-state: paused; }
 .rvw.is-off .rvw__track, .rvw__row:has(:focus-visible) .rvw__track { animation-play-state: paused; }
 @media (hover: hover) { .rvw__row:hover .rvw__track { animation-play-state: paused; } }
 @keyframes rvwMove { to { transform: translateX(var(--shift, -50%)); } }
@@ -1352,7 +1349,65 @@ body {
 @media (min-resolution: 1.5dppx) { .rvc { --bw: 0.5px; border-color: color-mix(in srgb, var(--c) 70%, transparent); } }
 .rvc:hover { border-color: transparent; }
 .rvc .rv__stars { margin-bottom: 28px; }
-.rvc .rv__stars .is-on svg { fill: var(--c); }
+/* Valoración como estrellas de verdad: núcleo, halo y destello en cruz (difracción), con centelleo
+   irregular y cambios de color como los de Sirio: blanco azulado con chispazos rojos, verdes, naranjas
+   y violetas. El color gira con hue-rotate (el núcleo es blanco y no cambia), que no obliga a repintar.
+   Cada una tiene su tamaño, tono y ritmo. Las que faltan son un punto lejano, sin brillo. */
+.rv__stars.sky { gap: 0; height: 16px; align-items: center; margin-left: -9px; zoom: 1.2; }
+.sky span { --s: 1; --tint: 96, 146, 255; position: relative; flex: none; width: 24px; height: 24px; }
+.sky span::before, .sky span::after { content: ""; position: absolute; inset: 0; }
+.sky span::after { background: radial-gradient(circle, rgba(255, 255, 255, 0.4) 0 0.8px, transparent 1.6px); }
+.sky .is-on { transform: scale(var(--s)); animation: starHue calc(var(--t, 4.3s) * 1.7) linear infinite; animation-delay: var(--d, 0s); }
+/* núcleo y halo */
+.sky .is-on::after {
+  background: radial-gradient(circle, #fff 0 1px, rgba(255, 255, 255, 0.8) 1.4px, rgba(var(--tint), 0.62) 2.3px, rgba(var(--tint), 0.26) 4.4px, rgba(var(--tint), 0.08) 7.5px, transparent 11px);
+  animation: starCore var(--t, 4.3s) linear infinite; animation-delay: var(--d, 0s);
+}
+/* destello en cruz */
+.sky .is-on::before {
+  inset: -3px;
+  background:
+    radial-gradient(50% 0.7px at 50% 50%, rgba(255, 255, 255, 0.95), rgba(var(--tint), 0.6) 34%, transparent),
+    radial-gradient(0.7px 50% at 50% 50%, rgba(255, 255, 255, 0.95), rgba(var(--tint), 0.6) 34%, transparent);
+  animation: starFlare calc(var(--t, 4.3s) * 1.7) ease-in-out infinite; animation-delay: var(--d, 0s);
+}
+.sky span:nth-child(1) { --s: 1; --t: 4.3s; --d: -0.6s; }
+.sky span:nth-child(2) { --s: 0.8; --t: 3.2s; --d: -2.1s; --tint: 120, 176, 255; }
+.sky span:nth-child(3) { --s: 1.12; --t: 5.5s; --d: -3.1s; --tint: 84, 128, 255; }
+.sky span:nth-child(4) { --s: 0.88; --t: 3.8s; --d: -1.3s; --tint: 140, 170, 255; }
+.sky span:nth-child(5) { --s: 0.96; --t: 4.8s; --d: -4.2s; --tint: 104, 160, 255; }
+.rvc:nth-child(even) .sky span:nth-child(odd) { --s: 0.84; --d: -2.7s; }
+.rvc:nth-child(even) .sky span:nth-child(even) { --s: 1.08; --d: -3.9s; }
+.rvc:nth-child(3n) .sky span:nth-child(3n + 1) { --s: 1.1; --d: -1.7s; }
+/* En el resumen, la última brilla según la fracción (--f) */
+.rv__avg .rv__stars.sky { margin: 0 -4px 0 -4px; }
+.sky .is-part { opacity: calc(0.3 + 0.7 * var(--f)); transform: scale(calc(var(--s) * (0.6 + 0.4 * var(--f)))); }
+@keyframes starHue {
+  0%, 9% { filter: hue-rotate(0deg); }
+  12%, 17% { filter: hue-rotate(140deg); } /* rojo */
+  20%, 31% { filter: hue-rotate(0deg); }
+  34%, 38% { filter: hue-rotate(-95deg); } /* verde */
+  41%, 47% { filter: hue-rotate(-35deg); } /* turquesa */
+  50%, 58% { filter: hue-rotate(0deg); }
+  61%, 66% { filter: hue-rotate(175deg); } /* naranja */
+  69%, 78% { filter: hue-rotate(0deg); }
+  81%, 87% { filter: hue-rotate(60deg); } /* violeta */
+  91%, 100% { filter: hue-rotate(0deg); }
+}
+@keyframes starCore {
+  0%, 100% { opacity: 0.95; }
+  7% { opacity: 0.82; } 11% { opacity: 1; } 19% { opacity: 0.82; } 24% { opacity: 0.96; }
+  37% { opacity: 0.76; } 41% { opacity: 0.9; } 46% { opacity: 0.84; } 53% { opacity: 1; }
+  66% { opacity: 0.78; } 71% { opacity: 0.94; } 83% { opacity: 0.78; } 90% { opacity: 1; }
+}
+@keyframes starFlare {
+  0%, 100% { opacity: 0.35; transform: scale(0.62); }
+  12% { opacity: 0.6; transform: scale(0.8); } 18% { opacity: 0.3; transform: scale(0.6); }
+  44% { opacity: 0.45; transform: scale(0.68); } 50% { opacity: 1; transform: scale(1.12); }
+  56% { opacity: 0.5; transform: scale(0.75); } 79% { opacity: 0.25; transform: scale(0.55); }
+  86% { opacity: 0.75; transform: scale(0.92); }
+}
+@media (prefers-reduced-motion: reduce) { .sky .is-on, .sky .is-on::before, .sky .is-on::after { animation: none; } }
 .rvc__name { max-width: 100%; font-size: 1.1875rem; font-weight: 400; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .rvc__meta { max-width: 100%; margin-top: 2px; font-size: 0.8125rem; color: var(--c); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .rvc__text { margin-top: 12px; color: rgba(255, 255, 255, 0.72); font-size: 0.9375rem; line-height: 1.6; overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; }
