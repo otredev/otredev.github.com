@@ -112,6 +112,7 @@ function graphFor(l, page, html) {
       description: T("meta.desc"),
       slogan: T("hero.title"),
       telephone: phone,
+      email: CONFIG.email,
       address: { "@type": "PostalAddress", addressLocality: "Orlando", addressRegion: "FL", addressCountry: "US" },
       areaServed: [
         { "@type": "Country", name: "United States" },
@@ -123,6 +124,7 @@ function graphFor(l, page, html) {
         "@type": "ContactPoint",
         contactType: "sales",
         telephone: phone,
+        email: CONFIG.email,
         url: `https://wa.me/${CONFIG.whatsapp}`,
         availableLanguage: ["English", "Spanish"],
       },
@@ -319,7 +321,7 @@ function bake(html, l) {
   html = attrSwap(html, "data-i18n-placeholder", "placeholder")
 
   // enlaces de contacto reales (antes los ponía solo el JavaScript)
-  const hrefs = { whatsapp: `https://wa.me/${CONFIG.whatsapp}`, linkedin: CONFIG.linkedin, github: CONFIG.github }
+  const hrefs = { whatsapp: `https://wa.me/${CONFIG.whatsapp}`, email: `mailto:${CONFIG.email}`, linkedin: CONFIG.linkedin, github: CONFIG.github }
   html = html.replace(/<a\b[^>]*\sdata-contact="(\w+)"[^>]*>/g, (tag, k) =>
     hrefs[k] ? tag.replace(/\shref="[^"]*"/, ` href="${hrefs[k]}"`) : tag,
   )
@@ -505,6 +507,7 @@ write(
     "## Contact",
     "",
     `- WhatsApp: https://wa.me/${CONFIG.whatsapp} (+1 689 243 4927)`,
+    `- Email: ${CONFIG.email}`,
     `- LinkedIn: ${CONFIG.linkedin}`,
     `- GitHub: ${CONFIG.github}`,
     "",

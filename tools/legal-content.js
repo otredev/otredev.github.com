@@ -9,7 +9,7 @@
 // Fecha de los términos de uso. Las de la política de privacidad y los términos de referidos son
 // CONFIG.privacyVersion y CONFIG.referralTermsVersion (script.js): cámbialas si cambias su texto,
 // porque quedan registradas con cada aceptación.
-const LEGAL_UPDATED = "2026-12-20"
+const LEGAL_UPDATED = "2026-12-25"
 
 const LEGAL = {
   /* ------------------------------------------------------- */
@@ -57,7 +57,7 @@ const LEGAL = {
 <p>We work from the United States and our providers may process data in other countries. We choose providers that protect it with appropriate safeguards.</p>
 
 <h2>6. Your choices and rights</h2>
-<p>Depending on where you live (for example, in a US state with a privacy law, the European Union, or Colombia under its data protection law), you may have the right to access, correct, delete or receive a copy of your personal information, to object to or limit its use, and to withdraw your consent. To exercise them, write to us on WhatsApp at <a href="https://wa.me/16892434927">+1 (689) 243‑4927</a>. We will reply within 30 days and will not discriminate against you for using your rights. You can also clear your browser’s storage at any time to remove the language and referral code saved on your device.</p>
+<p>Depending on where you live (for example, in a US state with a privacy law, the European Union, or Colombia under its data protection law), you may have the right to access, correct, delete or receive a copy of your personal information, to object to or limit its use, and to withdraw your consent. To exercise them, write to us at <a href="mailto:heberto.dev@gmail.com">heberto.dev@gmail.com</a> or on WhatsApp at <a href="https://wa.me/16892434927">+1 (689) 243‑4927</a>. We will reply within 30 days and will not discriminate against you for using your rights. You can also clear your browser’s storage at any time to remove the language and referral code saved on your device.</p>
 
 <h2>7. Children</h2>
 <p>The Site is for businesses and adults. We do not knowingly collect information from children under 16.</p>
@@ -69,7 +69,7 @@ const LEGAL = {
 <p>If we change this policy, we will update the date at the top of this page. Important changes will be highlighted on the Site.</p>
 
 <h2>10. Contact</h2>
-<p>Heberto Urribarri (OtreDev) · Orlando, Florida, USA · WhatsApp <a href="https://wa.me/16892434927">+1 (689) 243‑4927</a></p>
+<p>Heberto Urribarri (OtreDev) · Orlando, Florida, USA · <a href="mailto:heberto.dev@gmail.com">heberto.dev@gmail.com</a> · WhatsApp <a href="https://wa.me/16892434927">+1 (689) 243‑4927</a></p>
 `,
     es: `
 <p>Esta Política de privacidad explica qué datos personales recoge OtreDev a través de <strong>otredev.pages.dev</strong> (el “Sitio”), para qué y qué puedes hacer al respecto. OtreDev es la actividad como desarrollador freelance de Heberto Urribarri, con sede en Orlando, Florida, EE. UU. (“OtreDev”, “yo”, “nosotros”).</p>
@@ -114,7 +114,7 @@ const LEGAL = {
 <p>Trabajamos desde Estados Unidos y nuestros proveedores pueden procesar datos en otros países. Elegimos proveedores que los protegen con garantías adecuadas.</p>
 
 <h2>6. Tus opciones y derechos</h2>
-<p>Según dónde vivas (por ejemplo, en un estado de EE. UU. con ley de privacidad, en la Unión Europea o en Colombia bajo su ley de protección de datos), puedes tener derecho a acceder, corregir, borrar o recibir una copia de tus datos, a oponerte o limitar su uso y a retirar tu consentimiento. Para ejercerlos, escríbenos por WhatsApp al <a href="https://wa.me/16892434927">+1 (689) 243‑4927</a>. Responderemos en un máximo de 30 días y no te trataremos de forma distinta por ejercerlos. También puedes borrar el almacenamiento de tu navegador para quitar el idioma y el código de referido guardados en tu dispositivo.</p>
+<p>Según dónde vivas (por ejemplo, en un estado de EE. UU. con ley de privacidad, en la Unión Europea o en Colombia bajo su ley de protección de datos), puedes tener derecho a acceder, corregir, borrar o recibir una copia de tus datos, a oponerte o limitar su uso y a retirar tu consentimiento. Para ejercerlos, escríbenos a <a href="mailto:heberto.dev@gmail.com">heberto.dev@gmail.com</a> o por WhatsApp al <a href="https://wa.me/16892434927">+1 (689) 243‑4927</a>. Responderemos en un máximo de 30 días y no te trataremos de forma distinta por ejercerlos. También puedes borrar el almacenamiento de tu navegador para quitar el idioma y el código de referido guardados en tu dispositivo.</p>
 
 <h2>7. Menores</h2>
 <p>El Sitio está dirigido a negocios y adultos. No recogemos a sabiendas datos de menores de 16 años.</p>
@@ -126,7 +126,7 @@ const LEGAL = {
 <p>Si cambiamos esta política, actualizaremos la fecha de arriba. Los cambios importantes se destacarán en el Sitio.</p>
 
 <h2>10. Contacto</h2>
-<p>Heberto Urribarri (OtreDev) · Orlando, Florida, EE. UU. · WhatsApp <a href="https://wa.me/16892434927">+1 (689) 243‑4927</a></p>
+<p>Heberto Urribarri (OtreDev) · Orlando, Florida, EE. UU. · <a href="mailto:heberto.dev@gmail.com">heberto.dev@gmail.com</a> · WhatsApp <a href="https://wa.me/16892434927">+1 (689) 243‑4927</a></p>
 `,
   },
 
@@ -167,7 +167,7 @@ const LEGAL = {
 <p>These Terms are governed by the laws of the State of Florida, USA, without regard to its conflict‑of‑law rules. Any dispute will be handled in the courts of Orange County, Florida, unless the law of your country gives you a right to a different forum.</p>
 
 <h2>10. Changes and contact</h2>
-<p>We may update these Terms; the date at the top shows the latest version. Questions: WhatsApp <a href="https://wa.me/16892434927">+1 (689) 243‑4927</a>.</p>
+<p>We may update these Terms; the date at the top shows the latest version. Questions: <a href="mailto:heberto.dev@gmail.com">heberto.dev@gmail.com</a> or WhatsApp <a href="https://wa.me/16892434927">+1 (689) 243‑4927</a>.</p>
 `,
     es: `
 <p>Estas Condiciones de uso regulan el uso de <strong>otredev.pages.dev</strong> (el “Sitio”), operado por Heberto Urribarri, desarrollador de software freelance que trabaja como OtreDev en Orlando, Florida, EE. UU. Al usar el Sitio las aceptas.</p>
@@ -204,7 +204,7 @@ const LEGAL = {
 <p>Estas Condiciones se rigen por las leyes del Estado de Florida, EE. UU., sin tener en cuenta sus normas de conflicto de leyes. Cualquier disputa se resolverá en los tribunales del condado de Orange, Florida, salvo que la ley de tu país te dé derecho a otro fuero.</p>
 
 <h2>10. Cambios y contacto</h2>
-<p>Podemos actualizar estas Condiciones; la fecha de arriba indica la versión vigente. Dudas: WhatsApp <a href="https://wa.me/16892434927">+1 (689) 243‑4927</a>.</p>
+<p>Podemos actualizar estas Condiciones; la fecha de arriba indica la versión vigente. Dudas: <a href="mailto:heberto.dev@gmail.com">heberto.dev@gmail.com</a> o WhatsApp <a href="https://wa.me/16892434927">+1 (689) 243‑4927</a>.</p>
 `,
   },
 
@@ -282,7 +282,7 @@ const LEGAL = {
 </ul>
 
 <h2>10. Governing law and contact</h2>
-<p>These terms are governed by the laws of the State of Florida, USA. Questions about the Program: WhatsApp <a href="https://wa.me/16892434927">+1 (689) 243‑4927</a>.</p>
+<p>These terms are governed by the laws of the State of Florida, USA. Questions about the Program: <a href="mailto:heberto.dev@gmail.com">heberto.dev@gmail.com</a> or WhatsApp <a href="https://wa.me/16892434927">+1 (689) 243‑4927</a>.</p>
 `,
     es: `
 <div class="legal__summary">
@@ -356,7 +356,7 @@ const LEGAL = {
 </ul>
 
 <h2>10. Ley aplicable y contacto</h2>
-<p>Estas condiciones se rigen por las leyes del Estado de Florida, EE. UU. Dudas sobre el Programa: WhatsApp <a href="https://wa.me/16892434927">+1 (689) 243‑4927</a>.</p>
+<p>Estas condiciones se rigen por las leyes del Estado de Florida, EE. UU. Dudas sobre el Programa: <a href="mailto:heberto.dev@gmail.com">heberto.dev@gmail.com</a> o WhatsApp <a href="https://wa.me/16892434927">+1 (689) 243‑4927</a>.</p>
 `,
   },
 }

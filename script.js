@@ -10,6 +10,7 @@
    --------------------------------------------------------- */
 const CONFIG = {
   whatsapp: "16892434927", // solo números, con código de país
+  email: "heberto.dev@gmail.com", // también está en los textos legales (tools/legal-content.js)
   linkedin: "https://www.linkedin.com/in/heberto-urribarri-2223601a8/",
   github: "https://github.com/otredev",
   defaultLang: "en", // idioma predeterminado: "en" o "es"
@@ -18,9 +19,9 @@ const CONFIG = {
   portalUrl: "https://portal.softwarefactory-group.workers.dev",
   // Versión (fecha) de la política de privacidad: se muestra en la página y queda registrada con
   // cada aceptación. Cámbiala siempre que cambies su texto (tools/legal-content.js).
-  privacyVersion: "2026-12-24",
+  privacyVersion: "2026-12-25",
   // Igual, para los términos del programa de referidos.
-  referralTermsVersion: "2026-12-20",
+  referralTermsVersion: "2026-12-25",
 }
 
 /* ---------------------------------------------------------
@@ -779,6 +780,7 @@ function waLink(text) {
 function setupContactLinks() {
   const hrefs = {
     whatsapp: CONFIG.whatsapp ? waLink() : "",
+    email: CONFIG.email ? `mailto:${CONFIG.email}` : "",
     linkedin: CONFIG.linkedin,
     github: CONFIG.github,
   }
