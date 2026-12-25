@@ -52,7 +52,7 @@ body {
   overflow-x: hidden;
 }
 
-/* Grano leve: solo en el header, el hero de la página de inicio y los footers.
+/* Grano leve: solo en el header, el hero de la página de inicio, los footers y las tarjetas de reseñas.
    Motas finas de alto contraste a baja opacidad (se ven sobre el negro sin lavarlo). */
 :root {
   --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.1' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 3.2 0 0 0 -1.25'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
@@ -1347,7 +1347,9 @@ body {
   flex: none; width: min(380px, 82vw); display: flex; flex-direction: column; align-items: flex-start; padding: 32px 28px;
   --bw: 1px; background: var(--surface); border: var(--bw) solid var(--c); border-color: color-mix(in srgb, var(--c) 42%, transparent);
 }
-.rvc { transition: border-color 0.35s, background 0.35s; }
+.rvc { isolation: isolate; transition: border-color 0.35s, background 0.35s; }
+/* El mismo grano del header, más suave y detrás del texto */
+.rvc::after { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; opacity: 0.045; background: var(--grain) 0 0 / 200px 200px; }
 .rvc::before { inset: calc(-1 * var(--bw)); } /* encima de su propio borde */
 /* Lo más fino que da cada pantalla: 1 px atenuado en las normales, medio píxel en las de alta densidad */
 @media (min-resolution: 1.5dppx) { .rvc { --bw: 0.5px; border-color: color-mix(in srgb, var(--c) 70%, transparent); } }
