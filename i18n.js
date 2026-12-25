@@ -74,7 +74,7 @@ const I18N = {
     "hero.f2t": "AI‑assisted development",
     "hero.f2s": "Faster, same rigor",
 
-    "stack.label": "Built with",
+    "stack.label": "Featured stack",
 
     "svc.kicker": "Services",
     "svc.title": "What we build",
@@ -403,7 +403,7 @@ const I18N = {
     "hero.f2t": "Desarrollo asistido por IA",
     "hero.f2s": "Más rápido, mismo rigor",
 
-    "stack.label": "Construido con",
+    "stack.label": "Stack destacado",
 
     "svc.kicker": "Servicios",
     "svc.title": "Lo que construimos",
