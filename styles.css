@@ -1342,16 +1342,16 @@ body {
 @keyframes rvwMove { to { transform: translateX(var(--shift, -50%)); } }
 .rvw--still { grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 390px)); }
 .rvw--still .rvc { width: auto; }
-/* Como las tarjetas de Proceso, con su mismo fondo y el borde de un solo color (--c) */
+/* Como las tarjetas de Proceso, con el fondo del programa de referidos y el borde de un solo color (--c) */
 .rvc {
   flex: none; width: min(380px, 82vw); display: flex; flex-direction: column; align-items: flex-start; padding: 32px 28px;
-  --bw: 1px; background: #18181b; border: var(--bw) solid var(--c); border-color: color-mix(in srgb, var(--c) 42%, transparent);
+  --bw: 1px; background: var(--surface); border: var(--bw) solid var(--c); border-color: color-mix(in srgb, var(--c) 42%, transparent);
 }
-.rvc { transition: border-color 0.35s; }
+.rvc { transition: border-color 0.35s, background 0.35s; }
 .rvc::before { inset: calc(-1 * var(--bw)); } /* encima de su propio borde */
 /* Lo más fino que da cada pantalla: 1 px atenuado en las normales, medio píxel en las de alta densidad */
 @media (min-resolution: 1.5dppx) { .rvc { --bw: 0.5px; border-color: color-mix(in srgb, var(--c) 70%, transparent); } }
-.rvc:hover { border-color: transparent; }
+.rvc:hover { background: #18181b; border-color: transparent; }
 .rvc .rv__stars { margin-bottom: 28px; }
 /* Valoración como estrellas de verdad: núcleo, halo y destello en cruz (difracción), con centelleo
    irregular y cambios de color como los de Sirio: blanco azulado con chispazos rojos, verdes, naranjas
