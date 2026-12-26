@@ -581,21 +581,6 @@ function projectCard(p) {
 }
 
 /* Tarjeta tipo "paper" (solo texto) para la página de inicio */
-function paperCard(p) {
-  return `
-    <article class="paper reveal">
-      <button class="paper__open" data-project="${p.id}" aria-label="${escapeHtml(p.title)}">
-        <span class="paper__meta">
-          <span class="paper__kind paper__kind--${p.kind}">${t("proj." + p.kind)}</span>
-          <span>${hx(p.type)}</span>
-        </span>
-        <h3>${escapeHtml(p.title)}</h3>
-        <p>${hx(p.summary)}</p>
-        <span class="paper__more">${t("proj.more")} ${ARROW}</span>
-      </button>
-    </article>`
-}
-
 /* Tarjeta de la galería circular (inicio) */
 function galleryCard(p) {
   // Lista accesible de la galería-túnel: al enfocarla con el teclado, el túnel muestra ese proyecto
