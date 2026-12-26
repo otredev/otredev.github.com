@@ -1337,8 +1337,12 @@ body {
 .rvw.is-off .rvw__track, .rvw__row:has(:focus-visible) .rvw__track { animation-play-state: paused; }
 @media (hover: hover) { .rvw__row:hover .rvw__track { animation-play-state: paused; } }
 @keyframes rvwMove { to { transform: translateX(var(--shift, -50%)); } }
-.rvw--still { grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 390px)); }
+/* De 1 a 3 reseñas: quietas, repartidas a todo el ancho */
+.rvw--still { grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); }
 .rvw--still .rvc { width: auto; }
+.rvw--still .rvc:only-child { max-width: 560px; }
+/* En tableta caben dos por fila: la tercera ocupa la suya entera */
+@media (min-width: 640px) and (max-width: 939px) { .rvw--still .rvc:nth-child(3) { grid-column: 1 / -1; } }
 /* Como las tarjetas de Proceso, con el fondo del programa de referidos y el borde de un solo color (--c) */
 .rvc {
   flex: none; width: min(380px, 82vw); display: flex; flex-direction: column; align-items: flex-start; padding: 32px 28px;
