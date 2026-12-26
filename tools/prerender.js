@@ -108,7 +108,7 @@ function graphFor(l, page, html) {
       alternateName: "OtreDev — Heberto Urribarri",
       url: `${SITE}/`,
       logo: `${SITE}/img/brand/logo-512.png`,
-      image: `${SITE}/img/brand/og-${l}.jpg`,
+      image: `${SITE}/img/brand/share-${l}.jpg`,
       description: T("meta.desc"),
       slogan: T("hero.title"),
       telephone: phone,
@@ -188,7 +188,7 @@ function graphFor(l, page, html) {
       inLanguage: l,
       isPartOf: { "@id": website },
       about: { "@id": org },
-      primaryImageOfPage: `${SITE}/img/brand/og-${l}.jpg`,
+      primaryImageOfPage: `${SITE}/img/brand/share-${l}.jpg`,
     })
     graph.push({
       "@type": "FAQPage",
@@ -282,7 +282,7 @@ function headFor(l, page, html) {
     `<meta property="og:url" content="${url(l, page)}">`,
     `<meta property="og:title" content="${escAttr(T(PAGES[page].title))}">`,
     `<meta property="og:description" content="${escAttr(T(PAGES[page].desc))}">`,
-    `<meta property="og:image" content="${SITE}/img/brand/og-${l}.jpg">`,
+    `<meta property="og:image" content="${SITE}/img/brand/share-${l}.jpg">`,
     `<meta property="og:image:type" content="image/jpeg">`,
     `<meta property="og:image:width" content="1200">`,
     `<meta property="og:image:height" content="630">`,
@@ -292,7 +292,7 @@ function headFor(l, page, html) {
     `<meta name="twitter:card" content="summary_large_image">`,
     `<meta name="twitter:title" content="${escAttr(T(PAGES[page].title))}">`,
     `<meta name="twitter:description" content="${escAttr(T(PAGES[page].desc))}">`,
-    `<meta name="twitter:image" content="${SITE}/img/brand/og-${l}.jpg">`,
+    `<meta name="twitter:image" content="${SITE}/img/brand/share-${l}.jpg">`,
     `<script type="application/ld+json">${JSON.stringify(graphFor(l, page, html)).replace(/</g, "\\u003c")}</script>`,
   ]
   return "\n  " + lines.join("\n  ") + "\n  "
