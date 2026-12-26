@@ -1227,17 +1227,14 @@ body {
 
 
 /* =========================================================
-   Logo: marco con apertura en perspectiva (favicon en img/brand/).
-   La marca usa la forma del logo como máscara y el mismo
-   degradado del logo y del favicon (img/brand/favicon.svg).
+   Logo: marco con apertura en perspectiva. Todas sus versiones
+   (icono, favicon, imagen al compartir) están en img/brand/.
    ========================================================= */
 .brand__mark {
   display: inline-block; vertical-align: -2px; flex-shrink: 0;
   width: 18px; height: 18px; padding: 0; border: 0;
-  background: linear-gradient(to bottom right, #feca57 0%, #a1b5fe 30%, #2f8fe0 55%, #ff6b6b 100%);
-  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpath fill-rule='evenodd' d='M0 0H100V100H0ZM26 27L26 73L86 85L86 15Z'/%3E%3C/svg%3E") center / contain no-repeat;
-          mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpath fill-rule='evenodd' d='M0 0H100V100H0ZM26 27L26 73L86 85L86 15Z'/%3E%3C/svg%3E") center / contain no-repeat;
-  -webkit-mask-composite: source-over; mask-composite: add;
+  background: url("img/brand/logo-mark.png") center / contain no-repeat;
+  -webkit-mask: none; mask: none;
   animation: none;
 }
 
