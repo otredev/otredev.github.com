@@ -9,6 +9,7 @@ Sitio estático de OtreDev, estudio de desarrollo de software ágil con IA.
 - `script.js` — datos editables (contacto y proyectos) y comportamiento
 - `i18n.js` — todos los textos en inglés y español (inglés por defecto)
 - `img/projects/` — capturas de los proyectos
+- Enlace directo a la cotización: `/?quote` (o `/es/?quote`) abre el formulario; con `/?quote=web`, `app`, `ai` u `other` llega con el servicio elegido.
 - Reseñas: la sección de `index.html` se llena con las que apruebas en el dashboard; `/?review` abre el formulario. Las asociadas a un proyecto se ven también en su ficha del portafolio
 - `projects.json` — los proyectos, para que el dashboard los traiga la primera vez (se genera)
 - `es/` — versión en español (se genera, no la edites a mano)

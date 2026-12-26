@@ -1158,6 +1158,15 @@ function setupAsk() {
     openAsk(trigger.dataset.ask)
   })
   if (location.hash === "#contacto" && !$("#contacto")) openAsk()
+  // Enlace directo al formulario: /?quote, o con el servicio ya elegido: /?quote=web (app, ai, other)
+  const params = new URLSearchParams(location.search)
+  if (params.has("quote"))
+    setTimeout(() => {
+      const url = new URL(location.href)
+      url.searchParams.delete("quote")
+      history.replaceState(history.state, "", url.pathname + url.search + url.hash)
+      openAsk(params.get("quote"))
+    }, 400)
 }
 
 /* ---------------------------------------------------------
