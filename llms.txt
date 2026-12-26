@@ -21,11 +21,11 @@ OtreDev is the freelance practice of Heberto Urribarri, a software developer and
 ## Process
 
 1. **Discovery**: We talk about your business, your goals and what you need to solve.
-2. **Proposal**: You get a clear scope, timeline, price and a phased roadmap.
-3. **AI prototype**: We build a fast visual prototype to validate the idea before building.
-4. **Iteration**: We refine it with your feedback in short cycles until it's what you imagined.
-5. **Launch**: We ship your solution tested, optimized and ready to use.
-6. **Support**: We stay with you after delivery so everything runs smoothly.
+2. **Proposal**: You get a clear scope, timeline and price, with a phased plan.
+3. **AI prototype**: I put together a quick visual prototype to validate the idea before building.
+4. **Iteration**: I refine it with your feedback in short cycles until it's what you imagined.
+5. **Launch**: I launch your solution tested, optimized and ready to use.
+6. **Support**: I stay with you after delivery so everything runs smoothly.
 
 ## Projects
 
@@ -203,7 +203,7 @@ Every project is quoted based on what you need. After our first conversation you
 
 ### What does it mean that you use AI to build?
 
-We use AI tools to prototype, generate repetitive code and test faster. All code is reviewed and validated by a developer, so you gain speed without losing quality.
+I use AI tools to prototype, generate repetitive code and test faster. I review and validate all the code myself, so you gain speed without losing quality.
 
 ### Do I own the code and the project?
 
